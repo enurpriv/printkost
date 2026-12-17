@@ -1,0 +1,28 @@
+{
+  "hentet": "2026-12-17",
+  "kilde": "https://www.elefun.no/aspx/produsent.aspx?ProdusentID=672",
+  "merknad": "Bambu Lab-filament hos Elefun, pris for 1 kg med spole (kr). Samme pris for alle farger innen en type.",
+  "priser": {
+    "PLA Basic": 198,
+    "PLA Basic Gradient": 395,
+    "PLA Aero": 460,
+    "PETG Basic": 199,
+    "PETG Matte": 199,
+    "PETG Translucent": 219,
+    "PETG-CF": 395,
+    "ABS": 339,
+    "ABS-GF": 395,
+    "ASA": 449,
+    "ASA Aero": 549,
+    "PC": 495,
+    "PC FR": 595,
+    "PA6-CF": 1095,
+    "PA6-GF": 849,
+    "PAHT-CF": 995
+  },
+  "typepris": {
+    "PLA": 198, "PLA-CF": 395, "PETG": 199, "PETG-CF": 395, "PCTG": 199,
+    "ABS": 339, "ABS-GF": 395, "ASA": 449, "TPU": 449, "PC": 495,
+    "PA": 1095, "PA-CF": 1095, "PA6-CF": 1095, "PAHT-CF": 995, "PVA": 595, "PPS": 995, "PPA": 995
+  }
+}
