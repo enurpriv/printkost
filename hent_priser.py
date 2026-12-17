@@ -1,6 +1,6 @@
 """Henter filamentpriser for Printkost.
 
-Kjøres av GitHub én gang i måneden (se .github/workflows/hent-priser.yml).
+Kjøres av GitHub én gang i måneden, og når skriptet endres (se .github/workflows/hent-priser.yml).
 Hvis prisene i priser.json er eldre enn 100 dager, leses Bambu Lab-siden hos
 Elefun, og prisen for 1 kg med spole lagres for hver filamenttype.
 Typer som ikke blir funnet beholder den gamle prisen."""

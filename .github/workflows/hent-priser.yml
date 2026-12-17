@@ -4,6 +4,8 @@ name: Hent filamentpriser
 on:
   schedule:
     - cron: "17 5 1 * *"
+  push:
+    paths: ["hent_priser.py"]   # når henteskriptet endres, hentes nye priser med en gang
   workflow_dispatch:
     inputs:
       tving:
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Hent priser
         run: |
-          if [ "${{ inputs.tving }}" = "true" ]; then
+          if [ "${{ inputs.tving }}" = "true" ] || [ "${{ github.event_name }}" = "push" ]; then
             python3 hent_priser.py --tving
           else
             python3 hent_priser.py
@@ -31,4 +33,5 @@ jobs:
           git add priser.json
           git diff --cached --quiet && exit 0
           git commit -m "Oppdaterte filamentpriser"
-          git push
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
