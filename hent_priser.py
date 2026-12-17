@@ -41,7 +41,9 @@ def les_priser(side):
         m = NAVN.match(linje)
         if not m or m.group(2):          # hopper over refill (uten spole)
             continue
-        type_ = re.sub(r"\s+", " ", m.group(1)).strip()
+        type_ = re.sub(r"\s+", " ", m.group(1)).split(" - ")[0].strip(" -")
+        if len(type_) > 25 or " er " in type_:     # en beskrivelse, ikke et produktnavn
+            continue
         for neste in linjer[i + 1:i + 15]:
             if NAVN.match(neste):
                 break
