@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printkost – hva koster en 3D-print?</title>
+<meta name="theme-color" content="#14161b">
+<style>
+  :root {
+    --bg: #14161b; --kort: #1d2027; --kant: #2c303a; --tekst: #eef0f4; --svak: #9aa1ad;
+    --gronn: #3ecf8e; --gul: #ffc542; --rod: #ff4d5e;
+    --c1: #3fb8ff; --c2: #ffc542; --c3: #ff9f43; --c4: #c86bff; --c5: #ff4d5e; --c6: #9aa1ad;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tekst);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .ramme { max-width: 980px; margin: 0 auto; padding: 16px; }
+  a { color: var(--c1); }
+  h1 { margin: 8px 0 2px; font-size: 30px; }
+  .ingress { color: var(--svak); margin: 0 0 16px; }
+  h3 { margin: 26px 0 10px; font-size: 19px; }
+  .boks { background: var(--kort); border: 1px solid var(--kant); border-radius: 16px; padding: 16px 18px; }
+  .svak { color: var(--svak); }
+  button, .knapp { font: inherit; border: 1px solid var(--kant); background: #262a33; color: var(--tekst);
+           border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--c1); }
+
+  /* Slipp fil her */
+  #slipp { border: 2px dashed #3a3f4b; border-radius: 18px; padding: 34px 20px; text-align: center;
+           background: var(--kort); cursor: pointer; transition: .15s; }
+  #slipp.over { border-color: var(--gronn); background: #1d2a25; }
+  #slipp b { font-size: 20px; }
+  #melding { margin-top: 10px; color: var(--gul); min-height: 1.2em; }
+
+  /* Toppkort */
+  .topp { display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: center;
+          background: linear-gradient(135deg, #262a33 0%, #1a1c22 60%); border: 1px solid var(--kant);
+          border-radius: 20px; padding: 18px 22px; }
+  .topp img { width: 100%; border-radius: 12px; background: #e9ebee; display: block; }
+  .topp h2 { margin: 0 0 4px; font-size: 26px; word-break: break-word; }
+  .stor { font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+  .fakta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--svak); font-size: 14px; margin-top: 8px; }
+  .fakta b { color: var(--tekst); }
+  @media (max-width: 620px) { .topp { grid-template-columns: 1fr; } .topp img { max-width: 220px; } }
+
+  /* Stolpe */
+  .stolpe { display: flex; height: 26px; border-radius: 8px; overflow: hidden; margin: 6px 0 10px; }
+  .stolpe span { display: block; height: 100%; }
+  .forklaring { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--svak); }
+  .forklaring i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* Tabell */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--kant); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--svak); font-weight: 600; }
+  td.tall, th.tall { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sum td { font-weight: 800; font-size: 18px; border-bottom: 0; }
+  tr.del td { color: var(--svak); }
+  tr.overskrift td { padding-top: 16px; font-weight: 700; color: var(--svak); font-size: 13px;
+                     text-transform: uppercase; letter-spacing: .08em; }
+  .prikk { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px;
+           vertical-align: -2px; border: 1px solid #0006; }
+  select, input[type=number] { font: inherit; background: #14161b; color: var(--tekst); border: 1px solid var(--kant);
+           border-radius: 8px; padding: 4px 6px; }
+  input[type=number] { width: 90px; text-align: right; }
+  select[data-velg] { width: 120px; }
+  input[type=checkbox] { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+  .liten { font-size: 13px; color: var(--svak); }
+  .salg { background: #1d2a25; border-color: #2e5a45; }
+  .salgspris { font-size: 30px; font-weight: 800; color: var(--gronn); }
+
+  /* Innstillinger */
+  details { background: var(--kort); border: 1px solid var(--kant); border-radius: 16px; padding: 12px 18px; margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; }
+  .felter { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px 22px; margin-top: 14px; }
+  .felter label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .gruppe { grid-column: 1 / -1; margin-top: 8px; font-weight: 700; color: var(--svak); font-size: 13px;
+            text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Historikk */
+  .historikk { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .hkort { background: var(--kort); border: 1px solid var(--kant); border-radius: 14px; padding: 10px; cursor: pointer;
+           display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; position: relative; }
+  .hkort:hover { border-color: var(--c1); }
+  .hkort img { width: 54px; height: 54px; object-fit: contain; background: #e9ebee; border-radius: 8px; }
+  .hkort b { display: block; font-size: 14px; word-break: break-word; }
+  .hkort .x { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: var(--svak); padding: 2px 6px; }
+  .skjult { display: none !important; }
+  footer { margin: 30px 0 10px; color: var(--svak); font-size: 13px; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .ikke-utskrift, details, #slipp, #melding { display: none !important; }
+    .boks, .topp { background: #fff !important; border-color: #ccc; }
+    .topp { color: #000; }
+    td, th { border-color: #ddd; }
+    tr.del td, .svak, .fakta, .liten { color: #555; }
+    select, input { border: 0; background: none; color: #000; appearance: none; }
+    select[data-velg] { display: none; }
+    .salgspris { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="ramme">
+  <h1>🧮 Printkost</h1>
+  <p class="ingress">Hva koster en 3D-print? Slipp en slicet fil fra Bambu Studio her, så regner programmet ut kostnaden.</p>
+
+  <!-- 1. Velg fil -->
+  <div id="slipp" class="ikke-utskrift">
+    <b>Dra .gcode.3mf-fila hit</b><br>
+    <span class="svak">eller klikk for å velge. Lages i Bambu Studio med «Export plate sliced file».<br>
+    Fila leses bare på denne maskinen og sendes ikke noe sted.</span>
+    <input type="file" id="fil" accept=".3mf" hidden>
+  </div>
+  <div id="melding"></div>
+
+  <!-- 2. Resultat -->
+  <div id="resultat" class="skjult">
+    <div class="topp">
+      <img id="bilde" alt="Bilde av platen">
+      <div>
+        <h2 id="navn"></h2>
+        <div class="svak">Kostnad for printen</div>
+        <div class="stor" id="totalStor"></div>
+        <div class="fakta" id="fakta"></div>
+      </div>
+    </div>
+
+    <h3>Hvor går pengene?</h3>
+    <div class="boks">
+      <div class="stolpe" id="stolpe"></div>
+      <div class="forklaring" id="forklaring"></div>
+    </div>
+
+    <h3>Beregning</h3>
+    <div class="boks">
+      <table>
+        <thead><tr><th>Post</th><th>Grunnlag</th><th class="tall">Kr</th></tr></thead>
+        <tbody id="linjer"></tbody>
+      </table>
+    </div>
+
+    <h3>Hvis den skal selges</h3>
+    <div class="boks salg">
+      <table><tbody id="salgslinjer"></tbody></table>
+    </div>
+
+    <h3>Filamentet fordelt</h3>
+    <div class="boks" id="fordelingBoks">
+      <div class="liten">Hva filamentet går til, og hvor mye hver del bruker. Rensetårnet er felles for alle delene.</div>
+      <div class="stolpe" id="stolpe2" style="margin-top:12px"></div>
+      <div class="forklaring" id="forklaring2"></div>
+      <table style="margin-top:12px"><thead><tr><th>Del</th><th class="tall">Gram</th><th class="tall">Andel</th></tr></thead>
+        <tbody id="deler"></tbody></table>
+    </div>
+
+    <p class="ikke-utskrift" style="margin-top:18px">
+      <button onclick="window.print()">🖨️ Skriv ut / lagre som PDF</button>
+    </p>
+  </div>
+
+  <!-- 3. Innstillinger -->
+  <details id="innstillinger" class="ikke-utskrift">
+    <summary>⚙️ Innstillinger (huskes på denne maskinen)</summary>
+    <div class="felter" id="felter"></div>
+    <p class="liten" id="prisinfo"></p>
+    <p><button onclick="nullstill()">Tilbake til standardverdier</button></p>
+  </details>
+
+  <!-- 4. Historikk -->
+  <div class="ikke-utskrift">
+    <h3>Tidligere beregninger</h3>
+    <div class="historikk" id="historikk"></div>
+    <p class="liten" id="ingenHistorikk">Ingen ennå. Beregningene lagres i nettleseren på denne maskinen.</p>
+  </div>
+
+  <footer>Filamentpriser: Bambu Lab hos Elefun, 1 kg med spole. Del av Runes programsamling –
+    <a href="https://enurpriv.github.io">startsiden</a>.</footer>
+</div>
+
+<script>
+"use strict";
+
+// ---------- Innstillinger med standardverdier ----------
+const STANDARD = {
+  kwhPris: 1, watt: 210,
+  printerPris: 13000, aar: 3, vedlikehold: 800, timerAar: 600,
+  frakt: 100, ruller: 5,
+  ekstraBelop: 25, risiko: 10,
+  fortjeneste: 50, fraktSalg: 99, moms: 25
+};
+const FELTER = [
+  ["Strøm", null],
+  ["kwhPris", "Strømpris (kr per kWh)", 0.05],
+  ["watt", "Printerens forbruk (watt)", 10],
+  ["Printeren", null],
+  ["printerPris", "Innkjøpspris (kr)", 500],
+  ["aar", "Levetid (år)", 1],
+  ["vedlikehold", "Vedlikehold og deler (kr per år)", 100],
+  ["timerAar", "Printtimer per år", 50],
+  ["Filament", null],
+  ["frakt", "Frakt per bestilling (kr)", 10],
+  ["ruller", "Ruller per bestilling", 1],
+  ["Andre poster", null],
+  ["ekstraBelop", "Ekstra deler, standardbeløp (kr)", 5],
+  ["risiko", "Risiko for feilprint (%)", 1],
+  ["Salg", null],
+  ["fortjeneste", "Fortjeneste (%)", 5],
+  ["fraktSalg", "Frakt og emballasje ved salg (kr)", 10],
+  ["moms", "Moms (%)", 1]
+];
+let inn = Object.assign({}, STANDARD, JSON.parse(localStorage.getItem("printkost-innstillinger") || "{}"));
+function lagreInn() { localStorage.setItem("printkost-innstillinger", JSON.stringify(inn)); }
+
+// Valg som gjelder én beregning (avkrysninger og egne priser)
+let valg = { ekstra: false, ekstraBelop: inn.ekstraBelop, fortjeneste: false, fraktSalg: false, moms: false, priser: {} };
+
+let PRISER = null;      // fra priser.json
+let print = null;       // data lest fra fila
+
+const kr = v => v.toLocaleString("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const g1 = v => v.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tid = sek => { const t = Math.floor(sek / 3600), m = Math.round((sek % 3600) / 60); return (t ? t + " t " : "") + m + " min"; };
+
+// ---------- Les .3mf (en zip-fil) uten eksterne hjelpemidler ----------
+async function lesZip(buf) {
+  const v = new DataView(buf), filer = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--)
+    if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Dette ser ikke ut som en .3mf-fil.");
+  const antall = v.getUint16(eocd + 10, true);
+  let p = v.getUint32(eocd + 16, true);
+  for (let n = 0; n < antall; n++) {
+    const metode = v.getUint16(p + 10, true), komp = v.getUint32(p + 20, true);
+    const navnL = v.getUint16(p + 28, true), ekstraL = v.getUint16(p + 30, true), komL = v.getUint16(p + 32, true);
+    const lokal = v.getUint32(p + 42, true);
+    const navn = new TextDecoder().decode(new Uint8Array(buf, p + 46, navnL));
+    filer[navn] = { metode, komp, lokal };
+    p += 46 + navnL + ekstraL + komL;
+  }
+  return {
+    navn: Object.keys(filer),
+    async bytes(navn) {
+      const f = filer[navn]; if (!f) return null;
+      const start = f.lokal + 30 + v.getUint16(f.lokal + 26, true) + v.getUint16(f.lokal + 28, true);
+      const data = new Uint8Array(buf, start, f.komp);
+      if (f.metode === 0) return data;
+      const strom = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(strom).arrayBuffer());
+    },
+    async tekst(navn) { const b = await this.bytes(navn); return b ? new TextDecoder().decode(b) : null; }
+  };
+}
+
+// ---------- Finn filamentpris ----------
+function finnPris(navn, type) {
+  // navn er f.eks. «Bambu PLA Basic @BBL P3C»; type er f.eks. «PLA»
+  const kort = (navn || "").replace(/\s*@.*$/, "").replace(/^Bambu\s+/, "").trim();
+  if (navn && /^Bambu\s/.test(navn) && PRISER.priser[kort] != null) return { kilde: kort, pris: PRISER.priser[kort] };
+  const t = (type || "").toUpperCase();
+  if (PRISER.typepris[t] != null) return { kilde: t + " (typepris)", pris: PRISER.typepris[t] };
+  return { kilde: "ukjent – sett pris selv", pris: 0 };
+}
+
+// ---------- Les printfila ----------
+async function lesFil(fil) {
+  const melding = document.getElementById("melding");
+  melding.textContent = "Leser " + fil.name + " …";
+  try {
+    const zip = await lesZip(await fil.arrayBuffer());
+    const info = await zip.tekst("Metadata/slice_info.config");
+    if (!info || !/used_g=/.test(info)) throw new Error("Fila er ikke slicet. Slice i Bambu Studio og bruk «Export plate sliced file».");
+    const xml = new DOMParser().parseFromString(info, "text/xml");
+    let oppsett = {};
+    try { oppsett = JSON.parse(await zip.tekst("Metadata/project_settings.config") || "{}"); } catch (e) {}
+    const innstNavn = oppsett.filament_settings_id || [];
+
+    const nytt = { fil: fil.name, navn: fil.name.replace(/(\.gcode)?\.3mf$/i, ""), sekunder: 0, filament: [], objekter: {}, bilde: null,
+                   formal: { Modell: 0, "Støtte": 0, "Rensetårn": 0 }, deler: {}, dato: new Date().toISOString() };
+    const plater = [...xml.querySelectorAll("plate")];
+    for (const plate of plater) {
+      const md = k => (plate.querySelector(`metadata[key="${k}"]`) || {}).getAttribute?.("value");
+      nytt.sekunder += Number(md("prediction") || 0);
+      plate.querySelectorAll("object").forEach(o => nytt.objekter[o.getAttribute("identify_id")] = o.getAttribute("name"));
+      plate.querySelectorAll("filament").forEach(f => {
+        const id = Number(f.getAttribute("id"));
+        const navn = innstNavn[id - 1] || "";
+        let rad = nytt.filament.find(r => r.id === id);
+        if (!rad) {
+          rad = { id, type: f.getAttribute("type"), farge: f.getAttribute("color"), navn, gram: 0 };
+          nytt.filament.push(rad);
+        }
+        rad.gram += Number(f.getAttribute("used_g") || 0);
+      });
+      // Fordeling fra G-koden (hva filamentet brukes til, og per del)
+      const idx = md("index") || "1";
+      const gkode = await zip.tekst(`Metadata/plate_${idx}.gcode`);
+      if (gkode) fordel(gkode, nytt);
+    }
+    // Navn fra 3D-modellen hvis den har en tittel
+    const modell = await zip.tekst("3D/3dmodel.model");
+    const tittel = modell && modell.match(/<metadata name="Title">([^<]+)</);
+    if (tittel && tittel[1].trim()) nytt.navn = tittel[1].trim();
+    // Bilde av første plate
+    const bildeNavn = zip.navn.find(n => /^Metadata\/plate_\d+\.png$/.test(n));
+    if (bildeNavn) {
+      const b = await zip.bytes(bildeNavn);
+      nytt.bilde = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(new Blob([b], { type: "image/png" })); });
+      nytt.liteBilde = await forminsk(nytt.bilde);
+    }
+    nytt.filament.sort((a, b) => a.id - b.id);
+    print = nytt;
+    valg = { ekstra: false, ekstraBelop: inn.ekstraBelop, fortjeneste: false, fraktSalg: false, moms: false, priser: {} };
+    melding.textContent = "";
+    tegn();
+    lagreHistorikk();
+  } catch (e) {
+    melding.textContent = "⚠️ " + e.message;
+  }
+}
+
+// Går gjennom G-koden og summerer filament etter formål og del (gram)
+function fordel(gkode, nytt) {
+  const tetthet = (gkode.match(/; filament_density: ([\d.,]+)/) || [, "1.24"])[1].split(",").map(Number);
+  const diam = (gkode.match(/; filament_diameter: ([\d.,]+)/) || [, "1.75"])[1].split(",").map(Number);
+  let verktoy = 0, formal = "Modell", objekt = null;
+  const mm = {};   // nøkkel: formål|objekt|verktøy -> mm filament
+  let i = 0;
+  while (i < gkode.length) {
+    let slutt = gkode.indexOf("\n", i); if (slutt < 0) slutt = gkode.length;
+    const c = gkode.charCodeAt(i);
+    if (c === 71) {                    // G
+      const l = gkode.slice(i, slutt);
+      if (/^G[0-3]\s/.test(l)) {
+        const e = l.indexOf(" E");
+        if (e > 0) {
+          const v = parseFloat(l.slice(e + 2));
+          if (v) { const k = formal + "|" + (objekt || "") + "|" + verktoy; mm[k] = (mm[k] || 0) + v; }
+        }
+      }
+    } else if (c === 84) {             // T
+      const n = gkode.slice(i + 1, slutt).trim();
+      if (/^\d+$/.test(n)) verktoy = Number(n);
+    } else if (c === 59) {             // ; kommentar
+      const l = gkode.slice(i, Math.min(slutt, i + 60));
+      if (l.startsWith("; FEATURE:")) {
+        const f = l.slice(10).trim();
+        formal = /prime tower|wipe/i.test(f) ? "Rensetårn" : /support/i.test(f) ? "Støtte" : "Modell";
+      } else if (l.startsWith("; start printing object")) objekt = l.split(":").pop().trim();
+      else if (l.startsWith("; stop printing object")) objekt = null;
+    }
+    i = slutt + 1;
+  }
+  for (const [k, v] of Object.entries(mm)) {
+    const [f, o, t] = k.split("|"); const ti = Number(t);
+    const d = diam[ti] || diam[0] || 1.75, r = tetthet[ti] || tetthet[0] || 1.24;
+    const gram = v * Math.PI * (d / 2) ** 2 * r / 1000;
+    nytt.formal[f] = (nytt.formal[f] || 0) + gram;
+    const del = f === "Rensetårn" ? "Rensetårn (felles)" : (nytt.objekter[o] || (o ? "Del " + o : "Felles"));
+    nytt.deler[del] = (nytt.deler[del] || 0) + gram;
+  }
+}
+
+function forminsk(dataUrl) {
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 96;
+      c.getContext("2d").drawImage(img, 0, 0, 96, 96); ok(c.toDataURL("image/png")); };
+    img.onerror = () => ok(null);
+    img.src = dataUrl;
+  });
+}
+
+// ---------- Regn ut ----------
+function regn() {
+  const timer = print.sekunder / 3600;
+  const fraktPerKg = inn.ruller > 0 ? inn.frakt / inn.ruller : 0;
+  const fil = print.filament.map(f => {
+    const funnet = finnPris(f.navn, f.type);
+    const pris = valg.priser[f.id] != null ? valg.priser[f.id] : funnet.pris;
+    return { ...f, kilde: funnet.kilde, pris, kost: f.gram * (pris + fraktPerKg) / 1000 };
+  });
+  const filament = fil.reduce((s, f) => s + f.kost, 0);
+  const strom = timer * inn.watt / 1000 * inn.kwhPris;
+  const perTime = inn.timerAar > 0 ? (inn.printerPris / Math.max(inn.aar, 0.1) + inn.vedlikehold) / inn.timerAar : 0;
+  const slitasje = timer * perTime;
+  const ekstra = valg.ekstra ? valg.ekstraBelop : 0;
+  const delsum = filament + strom + slitasje + ekstra;
+  const risiko = delsum * inn.risiko / 100;
+  const selvkost = delsum + risiko;
+  const fortjeneste = valg.fortjeneste ? selvkost * inn.fortjeneste / 100 : 0;
+  const fraktSalg = valg.fraktSalg ? inn.fraktSalg : 0;
+  const forMoms = selvkost + fortjeneste + fraktSalg;
+  const moms = valg.moms ? forMoms * inn.moms / 100 : 0;
+  return { timer, fraktPerKg, fil, filament, strom, perTime, slitasje, ekstra, risiko, selvkost,
+           fortjeneste, fraktSalg, moms, salgspris: forMoms + moms };
+}
+
+// ---------- Tegn resultatet ----------
+function tegn() {
+  if (!print) return;
+  const r = regn();
+  document.getElementById("resultat").classList.remove("skjult");
+  document.getElementById("navn").textContent = print.navn;
+  const bilde = document.getElementById("bilde");
+  if (print.bilde || print.liteBilde) { bilde.src = print.bilde || print.liteBilde; bilde.classList.remove("skjult"); }
+  else bilde.classList.add("skjult");
+  document.getElementById("totalStor").textContent = kr(r.selvkost) + " kr";
+  const gram = print.filament.reduce((s, f) => s + f.gram, 0);
+  document.getElementById("fakta").innerHTML =
+    `<span>Printtid <b>${tid(print.sekunder)}</b></span><span>Filament <b>${g1(gram)} g</b></span>` +
+    `<span>Farger <b>${print.filament.length}</b></span><span>Fil <b>${esc(print.fil)}</b></span>`;
+
+  // Linjer
+  const L = [];
+  L.push(`<tr class="overskrift"><td colspan="3">Filament</td></tr>`);
+  const prisvalg = Object.entries(PRISER.priser).map(([t, p]) => `<option value="${p}">${esc(t)} – ${p} kr</option>`).join("");
+  r.fil.forEach(f => {
+    L.push(`<tr><td><span class="prikk" style="background:${esc(f.farge)}"></span>${esc(f.type)} <span class="liten">${esc(f.kilde)}</span></td>
+      <td>${g1(f.gram)} g × <input type="number" min="0" step="1" value="${f.pris}" data-fil="${f.id}" title="Pris per kg, kan endres"> kr/kg
+        <select data-velg="${f.id}" title="Velg en annen filamenttype"><option value="">bytt type …</option>${prisvalg}</select>
+        <span class="liten">+ frakt ${kr(r.fraktPerKg)} kr/kg</span></td>
+      <td class="tall">${kr(f.kost)}</td></tr>`);
+  });
+  L.push(`<tr class="del"><td>Sum filament</td><td></td><td class="tall">${kr(r.filament)}</td></tr>`);
+  L.push(`<tr class="overskrift"><td colspan="3">Drift</td></tr>`);
+  L.push(`<tr><td>⚡ Strøm</td><td>${g1(r.timer)} t × ${inn.watt} W × ${kr(inn.kwhPris)} kr/kWh</td><td class="tall">${kr(r.strom)}</td></tr>`);
+  L.push(`<tr><td>🖨️ Slitasje på printer</td><td>${g1(r.timer)} t × ${kr(r.perTime)} kr/t</td><td class="tall">${kr(r.slitasje)}</td></tr>`);
+  L.push(`<tr><td><label><input type="checkbox" id="vEkstra" ${valg.ekstra ? "checked" : ""}>🔩 Ekstra deler</label></td>
+    <td>${valg.ekstra ? `<input type="number" min="0" step="5" id="vEkstraBelop" value="${valg.ekstraBelop}"> kr` : '<span class="liten">skruer, magneter, lim …</span>'}</td>
+    <td class="tall">${kr(r.ekstra)}</td></tr>`);
+  L.push(`<tr><td>🎲 Risiko for feilprint</td><td>${inn.risiko} % av summen over</td><td class="tall">${kr(r.risiko)}</td></tr>`);
+  L.push(`<tr class="sum"><td>Totalt</td><td></td><td class="tall">${kr(r.selvkost)} kr</td></tr>`);
+  document.getElementById("linjer").innerHTML = L.join("");
+
+  // Salg
+  const S = [];
+  S.push(`<tr><td>Kostnad for printen</td><td></td><td class="tall">${kr(r.selvkost)}</td></tr>`);
+  S.push(`<tr><td><label><input type="checkbox" id="vFortjeneste" ${valg.fortjeneste ? "checked" : ""}>Fortjeneste</label></td><td>${inn.fortjeneste} %</td><td class="tall">${kr(r.fortjeneste)}</td></tr>`);
+  S.push(`<tr><td><label><input type="checkbox" id="vFraktSalg" ${valg.fraktSalg ? "checked" : ""}>Frakt og emballasje</label></td><td>fast beløp</td><td class="tall">${kr(r.fraktSalg)}</td></tr>`);
+  S.push(`<tr><td><label><input type="checkbox" id="vMoms" ${valg.moms ? "checked" : ""}>Moms</label></td><td>${inn.moms} % <span class="liten">(bare hvis du er momsregistrert)</span></td><td class="tall">${kr(r.moms)}</td></tr>`);
+  S.push(`<tr class="sum"><td>Foreslått salgspris</td><td></td><td class="tall salgspris">${kr(Math.ceil(r.salgspris))} kr</td></tr>`);
+  document.getElementById("salgslinjer").innerHTML = S.join("");
+
+  // Stolpe over kostnadene
+  const poster = [["Filament", r.filament, "var(--c1)"], ["Slitasje", r.slitasje, "var(--c3)"], ["Strøm", r.strom, "var(--c2)"],
+                  ["Ekstra deler", r.ekstra, "var(--c4)"], ["Risiko", r.risiko, "var(--c6)"]].filter(p => p[1] > 0.005);
+  tegnStolpe("stolpe", "forklaring", poster, v => kr(v) + " kr");
+
+  // Fordeling av filamentet
+  const fsum = Object.values(print.formal).reduce((a, b) => a + b, 0);
+  const harFordeling = fsum > 0;
+  document.getElementById("fordelingBoks").classList.toggle("skjult", !harFordeling);
+  if (harFordeling) {
+    const skala = gram / fsum;   // juster så summen stemmer med Bambu Studios tall
+    const farge = { Modell: "var(--c1)", "Støtte": "var(--c4)", "Rensetårn": "var(--c3)" };
+    tegnStolpe("stolpe2", "forklaring2", Object.entries(print.formal).filter(([, v]) => v > 0.05)
+      .map(([k, v]) => [k, v * skala, farge[k]]), v => g1(v) + " g");
+    document.getElementById("deler").innerHTML = Object.entries(print.deler).sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="tall">${g1(v * skala)}</td><td class="tall">${Math.round(v / fsum * 100)} %</td></tr>`).join("");
+  }
+  koble();
+}
+
+function tegnStolpe(id, fid, poster, vis) {
+  const sum = poster.reduce((s, p) => s + p[1], 0) || 1;
+  document.getElementById(id).innerHTML = poster.map(p => `<span style="width:${p[1] / sum * 100}%;background:${p[2]}" title="${esc(p[0])}"></span>`).join("");
+  document.getElementById(fid).innerHTML = poster.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[0])}: <b>${vis(p[1])}</b> (${Math.round(p[1] / sum * 100)} %)</span>`).join("");
+}
+
+// Kobler avkrysninger og felt i resultatet til beregningen
+function koble() {
+  const sett = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = e => { fn(e.target); tegn(); lagreHistorikk(); }; };
+  sett("vEkstra", el => valg.ekstra = el.checked);
+  sett("vEkstraBelop", el => valg.ekstraBelop = Number(el.value) || 0);
+  sett("vFortjeneste", el => valg.fortjeneste = el.checked);
+  sett("vFraktSalg", el => valg.fraktSalg = el.checked);
+  sett("vMoms", el => valg.moms = el.checked);
+  document.querySelectorAll("[data-fil]").forEach(el => el.onchange = () => { valg.priser[el.dataset.fil] = Number(el.value) || 0; tegn(); lagreHistorikk(); });
+  document.querySelectorAll("[data-velg]").forEach(el => el.onchange = () => { if (el.value) { valg.priser[el.dataset.velg] = Number(el.value); tegn(); lagreHistorikk(); } });
+}
+
+// ---------- Innstillinger ----------
+function tegnInnstillinger() {
+  document.getElementById("felter").innerHTML = FELTER.map(([k, tekst, steg]) => tekst === null
+    ? `<div class="gruppe">${k}</div>`
+    : `<label>${tekst}<input type="number" min="0" step="${steg}" data-inn="${k}" value="${inn[k]}"></label>`).join("");
+  document.querySelectorAll("[data-inn]").forEach(el => el.onchange = () => {
+    inn[el.dataset.inn] = Number(el.value) || 0; lagreInn(); tegn();
+  });
+  const per = (inn.printerPris / Math.max(inn.aar, 0.1) + inn.vedlikehold) / (inn.timerAar || 1);
+  document.getElementById("prisinfo").innerHTML =
+    `Printeren koster da ca. <b>${kr(per)} kr per time</b> (${kr(per / 60)} kr per minutt). ` +
+    `Filamentprisene ble hentet fra Elefun <b>${PRISER ? new Date(PRISER.hentet).toLocaleDateString("nb-NO") : "?"}</b> og oppdateres automatisk hver 100. dag.`;
+}
+function nullstill() { inn = Object.assign({}, STANDARD); lagreInn(); tegnInnstillinger(); tegn(); }
+
+// ---------- Historikk ----------
+function hentHistorikk() { return JSON.parse(localStorage.getItem("printkost-historikk") || "[]"); }
+function lagreHistorikk() {
+  if (!print) return;
+  const r = regn();
+  const liste = hentHistorikk().filter(h => !(h.data.fil === print.fil && h.data.dato === print.dato));
+  const lagret = { ...print, bilde: null };
+  liste.unshift({ data: lagret, valg: JSON.parse(JSON.stringify(valg)), sum: r.selvkost });
+  try { localStorage.setItem("printkost-historikk", JSON.stringify(liste.slice(0, 40))); } catch (e) {}
+  tegnHistorikk();
+}
+function tegnHistorikk() {
+  const liste = hentHistorikk();
+  document.getElementById("ingenHistorikk").classList.toggle("skjult", liste.length > 0);
+  document.getElementById("historikk").innerHTML = liste.map((h, i) => `
+    <div class="hkort" data-h="${i}">
+      ${h.data.liteBilde ? `<img src="${h.data.liteBilde}" alt="">` : "<span></span>"}
+      <div><b>${esc(h.data.navn)}</b><span class="liten">${new Date(h.data.dato).toLocaleDateString("nb-NO")} · ${kr(h.sum)} kr</span></div>
+      <button class="x" data-slett="${i}" title="Slett">✕</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-h]").forEach(el => el.onclick = e => {
+    if (e.target.dataset.slett !== undefined) return;
+    const h = hentHistorikk()[el.dataset.h]; print = h.data; valg = h.valg; tegn(); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.querySelectorAll("[data-slett]").forEach(el => el.onclick = () => {
+    const l = hentHistorikk(); l.splice(Number(el.dataset.slett), 1);
+    localStorage.setItem("printkost-historikk", JSON.stringify(l)); tegnHistorikk();
+  });
+}
+
+// ---------- Oppstart ----------
+const slipp = document.getElementById("slipp"), filvelger = document.getElementById("fil");
+slipp.onclick = () => filvelger.click();
+filvelger.onchange = () => filvelger.files[0] && lesFil(filvelger.files[0]);
+slipp.ondragover = e => { e.preventDefault(); slipp.classList.add("over"); };
+slipp.ondragleave = () => slipp.classList.remove("over");
+slipp.ondrop = e => { e.preventDefault(); slipp.classList.remove("over"); e.dataTransfer.files[0] && lesFil(e.dataTransfer.files[0]); };
+
+fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); })
+  .catch(() => { document.getElementById("melding").textContent = "⚠️ Fant ikke prislista (priser.json)."; });
+</script>
+</body>
+</html>
