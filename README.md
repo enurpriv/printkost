@@ -3,14 +3,13 @@
 **Adresse:** https://enurpriv.github.io/printkost/
 
 ## Hva programmet gjør
-Regner ut hva en 3D-print koster. Du drar en slicet fil fra Bambu Studio
+Regner ut hva en 3D-print koster. **Krever Bambu Studio som slicer** (gratis, kan slice for de fleste
+printere, også andre merker). Du drar en slicet fil fra Bambu Studio
 (`.gcode.3mf`, laget med «Export plate sliced file») inn på siden, og får:
 - Bilde av platen, navn, printtid og filamentvekt
-- **Én linje per filament** (farge, type, gram, kr) med Elefuns pris for Bambu-filament + frakt
-- **Strøm** (timer × watt × strømpris)
-- **Slitasje på printeren** (innkjøp fordelt på levetid, pluss vedlikehold, per printtime)
-- **Ekstra deler** (avkrysning, standard 25 kr, kan endres)
-- **Risiko for feilprint** (10 % påslag)
+- **Mine printere:** egen liste med navn du skriver selv; velges per beregning, og automatisk ut fra fila når navnet passer
+- **Én linje per filament** (farge, type, gram, kr). Velg fra **Mine filamenter** (egne spolepriser) eller Bambu-prisene fra Elefun, eller skriv pris
+- Tre grupper: **Printeren** (strøm og slitasje), **Ekstra deler** (avkrysning, standard 25 kr), **Risiko** (prosent per printer)
 - **Hvis den skal selges:** fortjeneste (50 %), frakt og emballasje og moms (25 %), alle av som standard
 - Fordeling av filamentet: modell, støtte og rensetårn, og gram per del
 - Historikk over tidligere beregninger, og utskrift/PDF
@@ -21,11 +20,9 @@ Fila leses bare i nettleseren og sendes ikke noe sted.
 | Verdi | Standard |
 | --- | --- |
 | Strømpris | 1 kr/kWh |
-| Printerens forbruk | 210 W (Bambu Lab P3C med PLA) |
-| Printer | 13 000 kr, 3 år, 800 kr/år i vedlikehold, 600 printtimer/år |
+| Eksempelprinter «P3C» | 13 000 kr, 3 år, 800 kr/år, 600 printtimer/år, 210 W, risiko 10 % |
 | Frakt filament | 100 kr per 5 ruller |
 | Ekstra deler | 25 kr |
-| Risiko | 10 % |
 | Fortjeneste / frakt ved salg / moms | 50 % / 99 kr / 25 % |
 
 ## Filamentpriser
@@ -40,9 +37,15 @@ prisen til tilsvarende Bambu-type, og prisen kan alltid endres på linja.
 | `index.html` | Nettsiden |
 | `priser.json` | Filamentpriser (oppdateres automatisk) |
 | `hent_priser.py` | Henter priser fra Elefun |
-| `.github/workflows/hent-priser.yml` | Sier når GitHub skal kjøre |
+| `.github/workflows/hent-priser.yml` | Sier når prisene skal hentes |
+| `.github/workflows/del-cloudflare.yml` | Lager delekopi (bare index.html og priser.json) og laster den opp til Cloudflare |
+
+## Deling
+Delekopien ligger på Cloudflare og oppdateres automatisk når programmet eller prislista endres.
+Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
+`CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-Versjon 1, desember 2026. Testet med en slicet fil for Bambu Lab P3C (Bambu Studio 2.9).
-
-Del av Runes programsamling – se startsiden https://enurpriv.github.io
+Versjon 2, desember 2026: printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
+Testet med en slicet fil for Bambu Lab P3C (Bambu Studio 2.9).
+Senere: støtte for andre slicere (OrcaSlicer, PrusaSlicer, Cura).
