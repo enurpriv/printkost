@@ -5,6 +5,7 @@ Hvis prisene i priser.json er eldre enn 100 dager, leses Bambu Lab-siden hos
 Elefun, og prisen for 1 kg med spole lagres for hver filamenttype.
 Typer som ikke blir funnet beholder den gamle prisen."""
 import collections, datetime, html, json, pathlib, re, sys, urllib.request
+from zoneinfo import ZoneInfo
 
 MAPPE = pathlib.Path(__file__).parent
 PRISFIL = MAPPE / "priser.json"
@@ -58,7 +59,7 @@ def les_priser(side):
 def main():
     data = json.loads(PRISFIL.read_text(encoding="utf-8"))
     tving = "--tving" in sys.argv
-    alder = (datetime.date.today() - datetime.date.fromisoformat(data["hentet"])).days
+    alder = (datetime.datetime.now(ZoneInfo("Europe/Oslo")).date() - datetime.date.fromisoformat(data["hentet"])).days
     if alder < DAGER and not tving:
         print(f"Prisene er {alder} dager gamle. Neste henting om {DAGER - alder} dager.")
         return
@@ -71,7 +72,9 @@ def main():
         if gammel != pris:
             print(f"  {type_}: {gammel} -> {pris}")
         data["priser"][type_] = pris
-    data["hentet"] = datetime.date.today().isoformat()
+    naa = datetime.datetime.now(ZoneInfo("Europe/Oslo"))
+    data["hentet"] = naa.date().isoformat()
+    data["hentetKl"] = naa.strftime("%H:%M")  # norsk tid, vises i programmet
     PRISFIL.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
