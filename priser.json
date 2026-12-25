@@ -1,5 +1,5 @@
 {
-  "hentet": "2026-12-17",
+  "hentet": "2026-12-25",
   "kilde": "https://www.elefun.no/aspx/produsent.aspx?ProdusentID=672",
   "merknad": "Bambu Lab-filament hos Elefun, pris for 1 kg med spole (kr). Samme pris for alle farger innen en type.",
   "priser": {
@@ -53,5 +53,6 @@
     "PPS": 995,
     "PPA": 995,
     "PET-CF": 1299
-  }
+  },
+  "hentetKl": "18:15"
 }

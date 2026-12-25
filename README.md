@@ -41,11 +41,13 @@ prisen til tilsvarende Bambu-type, og prisen kan alltid endres på linja.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopi (bare index.html og priser.json) og laster den opp til Cloudflare |
 
 ## Deling
-Delekopien ligger på Cloudflare og oppdateres automatisk når programmet eller prislista endres.
+Delekopien ligger på https://printkost.enurr.workers.dev og oppdateres automatisk når programmet endres og etter hver prishenting.
 Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-Versjon 2, desember 2026: printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
+**Versjon 2.0** (desember 2026): printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
+Versjonen og når prisene sist ble hentet (dato og klokkeslett) står ved signaturen i hjelpevinduet og nederst på siden.
+Versjonen økes ved hver endring som legges ut (`VERSJON` øverst i skriptet i `index.html`).
 Testet med en slicet fil for Bambu Lab P3C (Bambu Studio 2.9).
 Senere: støtte for andre slicere (OrcaSlicer, PrusaSlicer, Cura).

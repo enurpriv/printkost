@@ -238,7 +238,7 @@
     <p class="liten" id="ingenHistorikk">Ingen ennå. Beregningene lagres i nettleseren på denne maskinen.</p>
   </div>
 
-  <footer>Bambu-filamentpriser: Bambu Lab hos Elefun, 1 kg med spole, oppdateres automatisk.</footer>
+  <footer>Bambu-filamentpriser: Bambu Lab hos Elefun, 1 kg med spole, oppdateres automatisk. <span id="versjonLinje"></span></footer>
 </div>
 
 <!-- Hjelpevinduet -->
@@ -341,11 +341,12 @@
       <li>Utskrift/PDF skjuler knapper og valglister, så arket blir rent.</li>
     </ul>
   </div>
-  <p class="sig">Et Enur-program</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.0</p>
 </dialog>
 
 <script>
 "use strict";
+const VERSJON = "2.0";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25 };
@@ -738,7 +739,7 @@ function tegnInnstillinger() {
     ? `<div class="gruppe" style="grid-column:1/-1">${k}</div>`
     : `<label>${tekst}<input type="number" min="0" step="${steg}" data-inn="${k}" value="${inn[k]}"></label>`).join("");
   document.querySelectorAll("[data-inn]").forEach(el => el.onchange = () => { inn[el.dataset.inn] = Number(el.value) || 0; lagreAlt(); tegn(); });
-  $("prisinfo").innerHTML = `Bambu-prisene ble hentet fra Elefun <b>${PRISER ? new Date(PRISER.hentet).toLocaleDateString("nb-NO") : "?"}</b> og oppdateres automatisk omtrent hver 100. dag.`;
+  $("prisinfo").innerHTML = `Bambu-prisene ble hentet fra Elefun <b>${esc(hentetTekst())}</b> og oppdateres automatisk omtrent hver 100. dag.`;
 }
 $("nyPrinter").onclick = () => { printere.push({ id: nyId(), ...STANDARD_PRINTER, navn: "Ny printer" }); lagreAlt(); tegnInnstillinger(); tegn(); };
 $("nyttFilament").onclick = () => { mineFil.push({ id: nyId(), navn: "Ny spole", type: "PLA", pris: 200 }); lagreAlt(); tegnInnstillinger(); tegn(); };
@@ -773,6 +774,20 @@ function tegnHistorikk() {
   });
 }
 
+// ---------- Versjon og når prisene ble hentet ----------
+function hentetTekst() {
+  if (!PRISER || !PRISER.hentet) return "ukjent dato";
+  const [aar, mnd, dag] = PRISER.hentet.split("-").map(Number);
+  const md = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+  const dato = `${dag}. ${md[mnd - 1]} ${aar}`;
+  return dato + (PRISER.hentetKl ? " kl. " + PRISER.hentetKl : "");
+}
+function visVersjon() {
+  const tekst = `Versjon ${VERSJON} · Priser hentet ${hentetTekst()}`;
+  $("sig").textContent = "Et Enur-program · " + tekst.charAt(0).toLowerCase() + tekst.slice(1);
+  $("versjonLinje").textContent = tekst;
+}
+
 // ---------- Hjelpevinduet ----------
 function fane(f) {
   document.querySelectorAll(".faner button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === f));
@@ -792,7 +807,7 @@ slipp.ondragleave = () => slipp.classList.remove("over");
 slipp.ondrop = e => { e.preventDefault(); slipp.classList.remove("over"); if (e.dataTransfer.files[0]) lesFil(e.dataTransfer.files[0]); };
 
 lagreAlt();
-fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); })
+fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); visVersjon(); })
   .catch(() => { $("melding").textContent = "⚠️ Fant ikke prislista (priser.json)."; });
 </script>
 </body>
