@@ -11,6 +11,8 @@ printere, også andre merker). Du drar en slicet fil fra Bambu Studio
 - **Én linje per filament** (farge, type, gram, kr). Velg fra **Mine filamenter** (egne spolepriser) eller Bambu-prisene fra Elefun, eller skriv pris
 - Tre grupper: **Printeren** (strøm og slitasje), **Ekstra deler** (avkrysning, standard 25 kr), **Risiko** (prosent per printer)
 - **Hvis den skal selges:** fortjeneste (50 %), frakt og emballasje og moms (25 %), alle av som standard
+- **Flere plater:** én fil med alle platene («Export all sliced file») gir total for prosjektet og en linje per plate (bilde, tid, gram, kr)
+- **Flere filer:** «Legg til en fil til» legger sammen flere slicede filer til én kostnad
 - Fordeling av filamentet: modell, støtte og rensetårn, og gram per del
 - Historikk over tidligere beregninger, og utskrift/PDF
 
@@ -46,8 +48,9 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.0** (desember 2026): printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
+**Versjon 2.1** (26. desember 2026): linje per plate, «Legg til en fil til», riktig fordeling på plater med én del, farger på utskrift/PDF.
+Versjon 2.0: printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
 Versjonen og når prisene sist ble hentet (dato og klokkeslett) står ved signaturen i hjelpevinduet og nederst på siden.
 Versjonen økes ved hver endring som legges ut (`VERSJON` øverst i skriptet i `index.html`).
-Testet med en slicet fil for Bambu Lab P3C (Bambu Studio 2.9).
+Testet med slicede filer for Bambu Lab P3C (Bambu Studio 2.9), også et prosjekt med 5 plater.
 Senere: støtte for andre slicere (OrcaSlicer, PrusaSlicer, Cura).
