@@ -48,7 +48,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.1** (26. desember 2026): linje per plate, «Legg til en fil til», riktig fordeling på plater med én del, farger på utskrift/PDF.
+**Versjon 2.2** (26. desember 2026): «Skriv ut / lagre som PDF» også øverst, ved printervalget.
+Versjon 2.1: linje per plate, «Legg til en fil til», riktig fordeling på plater med én del, farger på utskrift/PDF.
 Versjon 2.0: printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
 Versjonen og når prisene sist ble hentet (dato og klokkeslett) står ved signaturen i hjelpevinduet og nederst på siden.
 Versjonen økes ved hver endring som legges ut (`VERSJON` øverst i skriptet i `index.html`).

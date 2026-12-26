@@ -41,6 +41,7 @@
   /* Printervalg */
   .printervalg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
   .printervalg select { font-size: 17px; padding: 6px 10px; }
+  .printervalg .knapper { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Toppkort */
   .topp { display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: center;
@@ -166,7 +167,10 @@
     <div class="printervalg ikke-utskrift">
       <label>🖨️ Printer: <select id="velgPrinter"></select></label>
       <span class="liten" id="printerMerknad"></span>
+      <span class="knapper">
       <button id="leggTilKnapp" title="Legg sammen med en fil til, f.eks. resten av prosjektet">➕ Legg til en fil til</button>
+      <button onclick="window.print()" title="Skriv ut beregningen eller lagre den som PDF">🖨️ Skriv ut / lagre som PDF</button>
+      </span>
     </div>
     <div class="liten ikke-utskrift" id="filListe" style="margin-top:8px"></div>
 
@@ -360,16 +364,16 @@
       <li>Slitasjen veier ofte like tungt som filamentet på lange printer. Juster timer per år når du vet hvor mye du faktisk printer.</li>
       <li>Klikk på en tidligere beregning for å åpne den igjen. Krysset ✕ sletter den.</li>
       <li>Alt du legger inn lagres bare i nettleseren på denne maskinen. På en annen PC eller nettleser starter du med standardverdier.</li>
-      <li>Utskrift/PDF skjuler knapper og valglister, så arket blir rent. Fargene på stolpene og filamentprikkene kommer med.</li>
+      <li>Knappen «Skriv ut / lagre som PDF» står både øverst ved printervalget og nederst på siden. Utskrift/PDF skjuler knapper og valglister, så arket blir rent. Fargene på stolpene og filamentprikkene kommer med.</li>
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.1</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.2</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.1";   // økes ved hver endring som legges ut
+const VERSJON = "2.2";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25 };
