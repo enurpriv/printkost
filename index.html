@@ -77,6 +77,8 @@
   input[type=checkbox] { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
   .liten { font-size: 13px; color: var(--svak); }
   .salg { background: #1d2a25; border-color: #2e5a45; }
+  .platebilde { width: 54px; height: 54px; object-fit: contain; background: #e9ebee; border-radius: 8px; display: block; }
+  .filmerke { display: inline-block; background: #262a33; border: 1px solid var(--kant); border-radius: 8px; padding: 2px 4px 2px 10px; margin: 2px 4px; }
   .salgspris { font-size: 30px; font-weight: 800; color: var(--gronn); }
 
   /* Innstillinger */
@@ -124,13 +126,17 @@
          font-weight: 600; color: var(--svak); letter-spacing: .02em; }
 
   @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { background: #fff; color: #000; }
-    .ikke-utskrift, details, #slipp, #melding, .hjelpknapp, dialog { display: none !important; }
+    .ikke-utskrift, details, #slipp, #melding, .hjelpknapp, dialog, #leggTilKnapp { display: none !important; }
+    .salg { background: #fff !important; }
+    tr, .stolpe { break-inside: avoid; }
     .boks, .topp { background: #fff !important; border-color: #ccc; }
     .topp { color: #000; }
     td, th { border-color: #ddd; }
     tr.del td, .svak, .fakta, .liten { color: #555; }
-    select, input { border: 0; background: none; color: #000; appearance: none; }
+    select, input, input[type=number] { border: 0 !important; background: none !important; color: #000 !important; appearance: none; }
+    .fakta b, .forklaring b { color: #000 !important; }
     .salgspris { color: #000; }
   }
 </style>
@@ -160,7 +166,9 @@
     <div class="printervalg ikke-utskrift">
       <label>🖨️ Printer: <select id="velgPrinter"></select></label>
       <span class="liten" id="printerMerknad"></span>
+      <button id="leggTilKnapp" title="Legg sammen med en fil til, f.eks. resten av prosjektet">➕ Legg til en fil til</button>
     </div>
+    <div class="liten ikke-utskrift" id="filListe" style="margin-top:8px"></div>
 
     <div class="topp">
       <img id="bilde" alt="Bilde av platen">
@@ -184,6 +192,15 @@
         <thead><tr><th>Post</th><th>Grunnlag</th><th class="tall">Kr</th></tr></thead>
         <tbody id="linjer"></tbody>
       </table>
+    </div>
+
+    <div id="platerBoks" class="skjult">
+      <h3>Platene</h3>
+      <div class="boks">
+        <div class="liten">Hva hver plate koster: eget filament, egen printtid og risiko. Ekstra deler er ikke fordelt på platene.</div>
+        <table style="margin-top:8px"><thead><tr><th></th><th>Plate</th><th class="tall">Tid</th><th class="tall">Filament</th><th class="tall">Kr</th></tr></thead>
+          <tbody id="plater"></tbody></table>
+      </div>
     </div>
 
     <h3>Hvis den skal selges</h3>
@@ -263,6 +280,9 @@
       <li>Klikk på den lille pila ved siden av <b>Print plate</b> (eller bruk Fil-menyen) og velg <b>Export plate sliced file</b>.</li>
       <li>Lagre fila. Den slutter på <code>.gcode.3mf</code>.</li>
     </ol>
+    <h4>Prosjekter med flere plater</h4>
+    <p>Trykk <b>Slice all</b> i Bambu Studio, og velg Fil → Export → <b>Export all sliced file</b>. Da kommer alle platene i én fil. Printkost regner ut totalen for hele prosjektet og viser i tillegg en linje per plate med bilde, printtid, filament og kostnad.</p>
+    <p>Er prosjektet slicet i flere filer, slipper du inn den første og trykker <b>➕ Legg til en fil til</b> for hver av de andre. Da får du én samlet kostnad. Krysset ✕ ved et filnavn tar fila ut igjen.</p>
     <h4>Slik regner du ut kostnaden</h4>
     <ol>
       <li>Dra fila inn i feltet øverst, eller klikk feltet og velg fila.</li>
@@ -309,6 +329,8 @@
     <p>Printerens risikoprosent av summen av filament, printeren og ekstra deler. Den dekker feilprint, testprint og deler som må printes på nytt.</p>
     <h4>Totalt</h4>
     <p>Filament + printeren + ekstra deler + risiko. Dette er hva printen koster deg.</p>
+    <h4>Platene</h4>
+    <p>Hver plate får sitt eget filament og sin egen printtid, pluss risiko. Ekstra deler er ikke fordelt på platene, så summen av platene er totalen minus ekstra deler.</p>
     <h4>Filamentet fordelt</h4>
     <p>Programmet går gjennom printinstruksene i fila og ser hva filamentet brukes til (modell, støtte, rensetårn) og hvor mye hver del på platen bruker. Rensetårnet er felles for alle delene.</p>
   </div>
@@ -338,15 +360,16 @@
       <li>Slitasjen veier ofte like tungt som filamentet på lange printer. Juster timer per år når du vet hvor mye du faktisk printer.</li>
       <li>Klikk på en tidligere beregning for å åpne den igjen. Krysset ✕ sletter den.</li>
       <li>Alt du legger inn lagres bare i nettleseren på denne maskinen. På en annen PC eller nettleser starter du med standardverdier.</li>
-      <li>Utskrift/PDF skjuler knapper og valglister, så arket blir rent.</li>
+      <li>Utskrift/PDF skjuler knapper og valglister, så arket blir rent. Fargene på stolpene og filamentprikkene kommer med.</li>
+      <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.0</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.1</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.0";   // økes ved hver endring som legges ut
+const VERSJON = "2.1";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25 };
@@ -473,60 +496,121 @@ function autoPrinter(tekst) {
 }
 
 // ---------- Les printfila ----------
+// Leser én slicet fil (med én eller flere plater) og gir tilbake det som trengs for å regne
+async function lesEnFil(fil) {
+  const zip = await lesZip(await fil.arrayBuffer());
+  const info = await zip.tekst("Metadata/slice_info.config");
+  if (!info || !/used_g=/.test(info)) throw new Error(`«${fil.name}» er ikke slicet. Slice i Bambu Studio og bruk «Export plate sliced file» eller «Export all sliced file».`);
+  const xml = new DOMParser().parseFromString(info, "text/xml");
+  let oppsett = {};
+  try { oppsett = JSON.parse(await zip.tekst("Metadata/project_settings.config") || "{}"); } catch (e) {}
+  const innstNavn = oppsett.filament_settings_id || [];
+  const del = { fil: fil.name, navn: fil.name.replace(/(\.gcode)?\.3mf$/i, ""), sekunder: 0, filament: [], objekter: {}, plater: [],
+                slicerPrinter: oppsett.printer_settings_id || oppsett.printer_model || "",
+                formal: { Modell: 0, "Støtte": 0, "Rensetårn": 0 }, deler: {} };
+  for (const plate of xml.querySelectorAll("plate")) {
+    const md = k => { const m = plate.querySelector(`metadata[key="${k}"]`); return m ? m.getAttribute("value") : null; };
+    const nr = md("index") || "1";
+    const pl = { nr: Number(nr), sekunder: Number(md("prediction") || 0), gram: 0, filament: [], bilde: null };
+    const objekter = [...plate.querySelectorAll("object")].map(o => o.getAttribute("identify_id"));
+    plate.querySelectorAll("object").forEach(o => del.objekter[o.getAttribute("identify_id")] = o.getAttribute("name"));
+    plate.querySelectorAll("filament").forEach(f => {
+      const id = Number(f.getAttribute("id")), g = Number(f.getAttribute("used_g") || 0);
+      let rad = del.filament.find(r => r.id === id);
+      if (!rad) { rad = { id, type: f.getAttribute("type"), farge: f.getAttribute("color"), navn: innstNavn[id - 1] || "", gram: 0 }; del.filament.push(rad); }
+      rad.gram += g; pl.gram += g;
+      pl.filament.push({ key: filNokkel(rad), gram: g });
+    });
+    del.sekunder += pl.sekunder;
+    const gkode = await zip.tekst(`Metadata/plate_${nr}.gcode`);
+    // Plater med bare én del har ingen start/stopp-merker i G-koden: da går alt til den delen
+    if (gkode) fordel(gkode, del, objekter.length === 1 ? objekter[0] : null);
+    const png = await zip.bytes(`Metadata/plate_${nr}.png`);
+    if (png) {
+      const url = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(new Blob([png], { type: "image/png" })); });
+      if (!del.bilde) del.bilde = url;
+      pl.bilde = await forminsk(url, 64);
+    }
+    del.plater.push(pl);
+  }
+  // Skaler fordelingen fra G-koden til fasiten i fila, så flere filer kan legges sammen
+  const gram = del.filament.reduce((s, f) => s + f.gram, 0);
+  const fsum = Object.values(del.formal).reduce((a, b) => a + b, 0);
+  if (fsum > 0) {
+    const k = gram / fsum;
+    for (const x in del.formal) del.formal[x] *= k;
+    for (const x in del.deler) del.deler[x] *= k;
+  }
+  const modell = await zip.tekst("3D/3dmodel.model");
+  const tittel = modell && modell.match(/<metadata name="Title">([^<]+)</);
+  if (tittel && tittel[1].trim()) del.navn = tittel[1].trim();
+  del.plater.sort((a, b) => a.nr - b.nr);
+  del.filament.sort((a, b) => a.id - b.id);
+  return del;
+}
+
+// Samme filament (navn, type og farge) i flere filer blir én linje
+const filNokkel = f => `${f.navn || ""}|${f.type || ""}|${f.farge || ""}`;
+
+// Lager én beregning av en eller flere filer
+function slaaSammen(filer, gammel) {
+  const forste = filer[0];
+  const p = { filer, fil: forste.fil, navn: filer.map(f => f.navn).join(" + "), sekunder: 0, filament: [], plater: [],
+              slicerPrinter: forste.slicerPrinter, bilde: forste.bilde, liteBilde: forste.liteBilde,
+              formal: { Modell: 0, "Støtte": 0, "Rensetårn": 0 }, deler: {}, dato: gammel ? gammel.dato : new Date().toISOString() };
+  filer.forEach((d, fi) => {
+    p.sekunder += d.sekunder;
+    d.filament.forEach(f => {
+      const key = filNokkel(f);
+      let rad = p.filament.find(r => r.id === key);
+      if (!rad) { rad = { id: key, type: f.type, farge: f.farge, navn: f.navn, gram: 0 }; p.filament.push(rad); }
+      rad.gram += f.gram;
+    });
+    (d.plater || []).forEach(pl => p.plater.push({ ...pl, fil: d.navn, filNr: fi }));
+    for (const x in d.formal) p.formal[x] = (p.formal[x] || 0) + d.formal[x];
+    for (const x in d.deler) p.deler[x] = (p.deler[x] || 0) + d.deler[x];
+  });
+  return p;
+}
+
+let leggTil = false;   // true når neste fil skal legges til beregningen som er åpen
 async function lesFil(fil) {
   const melding = $("melding");
   melding.textContent = "Leser " + fil.name + " …";
   try {
-    const zip = await lesZip(await fil.arrayBuffer());
-    const info = await zip.tekst("Metadata/slice_info.config");
-    if (!info || !/used_g=/.test(info)) throw new Error("Fila er ikke slicet. Slice i Bambu Studio og bruk «Export plate sliced file».");
-    const xml = new DOMParser().parseFromString(info, "text/xml");
-    let oppsett = {};
-    try { oppsett = JSON.parse(await zip.tekst("Metadata/project_settings.config") || "{}"); } catch (e) {}
-    const innstNavn = oppsett.filament_settings_id || [];
-
-    const nytt = { fil: fil.name, navn: fil.name.replace(/(\.gcode)?\.3mf$/i, ""), sekunder: 0, filament: [], objekter: {}, bilde: null,
-                   slicerPrinter: oppsett.printer_settings_id || oppsett.printer_model || "",
-                   formal: { Modell: 0, "Støtte": 0, "Rensetårn": 0 }, deler: {}, dato: new Date().toISOString() };
-    for (const plate of xml.querySelectorAll("plate")) {
-      const md = k => { const m = plate.querySelector(`metadata[key="${k}"]`); return m ? m.getAttribute("value") : null; };
-      nytt.sekunder += Number(md("prediction") || 0);
-      plate.querySelectorAll("object").forEach(o => nytt.objekter[o.getAttribute("identify_id")] = o.getAttribute("name"));
-      plate.querySelectorAll("filament").forEach(f => {
-        const id = Number(f.getAttribute("id"));
-        let rad = nytt.filament.find(r => r.id === id);
-        if (!rad) { rad = { id, type: f.getAttribute("type"), farge: f.getAttribute("color"), navn: innstNavn[id - 1] || "", gram: 0 }; nytt.filament.push(rad); }
-        rad.gram += Number(f.getAttribute("used_g") || 0);
-      });
-      const gkode = await zip.tekst(`Metadata/plate_${md("index") || "1"}.gcode`);
-      if (gkode) fordel(gkode, nytt);
+    const del = await lesEnFil(fil);
+    del.liteBilde = del.bilde ? await forminsk(del.bilde) : null;
+    if (leggTil && print) {
+      const filer = (print.filer || [gammelFil(print)]).concat(del);
+      print = slaaSammen(filer, print);
+      print.filament.forEach(f => { if (valg.filvalg[f.id] == null) valg.filvalg[f.id] = valgFor(f); });
+    } else {
+      print = slaaSammen([del]);
+      valg = nyeValg();
+      print.filament.forEach(f => valg.filvalg[f.id] = valgFor(f));
+      const auto = autoPrinter(print.slicerPrinter);
+      valg.printer = (auto || aktivPrinter()).id;
+      valg.autoPrinter = !!auto;
     }
-    const modell = await zip.tekst("3D/3dmodel.model");
-    const tittel = modell && modell.match(/<metadata name="Title">([^<]+)</);
-    if (tittel && tittel[1].trim()) nytt.navn = tittel[1].trim();
-    const bildeNavn = zip.navn.find(n => /^Metadata\/plate_\d+\.png$/.test(n));
-    if (bildeNavn) {
-      const b = await zip.bytes(bildeNavn);
-      nytt.bilde = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(new Blob([b], { type: "image/png" })); });
-      nytt.liteBilde = await forminsk(nytt.bilde);
-    }
-    nytt.filament.sort((a, b) => a.id - b.id);
-    print = nytt;
-    valg = nyeValg();
-    nytt.filament.forEach(f => valg.filvalg[f.id] = valgFor(f));
-    const auto = autoPrinter(nytt.slicerPrinter);
-    valg.printer = (auto || aktivPrinter()).id;
-    valg.autoPrinter = !!auto;
     melding.textContent = "";
     tegn();
     lagreHistorikk();
   } catch (e) {
     melding.textContent = "⚠️ " + e.message;
   }
+  leggTil = false;
+}
+// Beregninger lagret før versjon 2.1 har ikke fil-lista
+const gammelFil = p => ({ fil: p.fil, navn: p.navn, sekunder: p.sekunder, filament: p.filament, objekter: p.objekter || {}, plater: [],
+                          slicerPrinter: p.slicerPrinter, formal: p.formal, deler: p.deler, liteBilde: p.liteBilde });
+function fjernFil(i) {
+  const filer = print.filer.filter((_, n) => n !== i);
+  print = slaaSammen(filer, print);
+  tegn(); lagreHistorikk();
 }
 
 // Går gjennom G-koden og summerer filament etter formål og del (gram)
-function fordel(gkode, nytt) {
+function fordel(gkode, nytt, eneste) {
   const tetthet = (gkode.match(/; filament_density: ([\d.,]+)/) || [, "1.24"])[1].split(",").map(Number);
   const diam = (gkode.match(/; filament_diameter: ([\d.,]+)/) || [, "1.75"])[1].split(",").map(Number);
   let verktoy = 0, formal = "Modell", objekt = null;
@@ -559,15 +643,16 @@ function fordel(gkode, nytt) {
     const d = diam[ti] || diam[0] || 1.75, r = tetthet[ti] || tetthet[0] || 1.24;
     const gram = v * Math.PI * (d / 2) ** 2 * r / 1000;
     nytt.formal[f] = (nytt.formal[f] || 0) + gram;
-    const del = f === "Rensetårn" ? "Rensetårn (felles)" : (nytt.objekter[o] || (o ? "Del " + o : "Felles"));
+    const oid = o || eneste;
+    const del = f === "Rensetårn" ? "Rensetårn (felles)" : (nytt.objekter[oid] || (oid ? "Del " + oid : "Felles"));
     nytt.deler[del] = (nytt.deler[del] || 0) + gram;
   }
 }
 
-function forminsk(dataUrl) {
+function forminsk(dataUrl, str = 96) {
   return new Promise(ok => {
     const img = new Image();
-    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 96; c.getContext("2d").drawImage(img, 0, 0, 96, 96); ok(c.toDataURL("image/png")); };
+    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = str; c.getContext("2d").drawImage(img, 0, 0, str, str); ok(c.toDataURL("image/png")); };
     img.onerror = () => ok(null);
     img.src = dataUrl;
   });
@@ -595,7 +680,15 @@ function regn() {
   const fraktSalg = valg.fraktSalg ? inn.fraktSalg : 0;
   const forMoms = selvkost + fortjeneste + fraktSalg;
   const moms = valg.moms ? forMoms * inn.moms / 100 : 0;
-  return { p, timer, fraktPerKg, fil, filament, strom, kt, slitasje, ekstra, risiko, selvkost, fortjeneste, fraktSalg, moms, salgspris: forMoms + moms };
+  // Hver plate: eget filament + egen printtid, med risiko. Ekstra deler gjelder hele prosjektet.
+  const prisPerKey = {};
+  fil.forEach(f => prisPerKey[filNokkel(f)] = f.pris + fraktPerKg);
+  const plater = (print.plater || []).map(pl => {
+    const t = pl.sekunder / 3600;
+    const filKost = pl.filament.reduce((s, x) => s + x.gram * (prisPerKey[x.key] ?? 0) / 1000, 0);
+    return { ...pl, kost: (filKost + t * (p.watt / 1000 * inn.kwhPris + kt)) * (1 + p.risiko / 100) };
+  });
+  return { p, timer, fraktPerKg, fil, filament, strom, kt, slitasje, ekstra, risiko, selvkost, fortjeneste, fraktSalg, moms, salgspris: forMoms + moms, plater };
 }
 
 // ---------- Tegn resultatet ----------
@@ -622,7 +715,22 @@ function tegn() {
   $("totalStor").textContent = kr(r.selvkost) + " kr";
   const gram = print.filament.reduce((s, f) => s + f.gram, 0);
   $("fakta").innerHTML = `<span>Printer <b>${esc(r.p.navn)}</b></span><span>Printtid <b>${tid(print.sekunder)}</b></span>` +
-    `<span>Filament <b>${g1(gram)} g</b></span><span>Farger <b>${print.filament.length}</b></span><span>Fil <b>${esc(print.fil)}</b></span>`;
+    `<span>Filament <b>${g1(gram)} g</b></span><span>Farger <b>${print.filament.length}</b></span>` +
+    (r.plater.length > 1 ? `<span>Plater <b>${r.plater.length}</b></span>` : "") +
+    (print.filer && print.filer.length > 1 ? `<span>Filer <b>${print.filer.length}</b></span>` : `<span>Fil <b>${esc(print.fil)}</b></span>`);
+  const flere = print.filer && print.filer.length > 1;
+  $("filListe").innerHTML = flere ? "Filer i beregningen: " + print.filer.map((f, i) =>
+    `<span class="filmerke">${esc(f.fil)} <button class="slett" data-fjern="${i}" title="Ta ut av beregningen">✕</button></span>`).join("") : "";
+  document.querySelectorAll("[data-fjern]").forEach(el => el.onclick = () => fjernFil(Number(el.dataset.fjern)));
+  $("platerBoks").classList.toggle("skjult", r.plater.length < 2);
+  if (r.plater.length > 1) {
+    $("plater").innerHTML = r.plater.map(pl => `<tr>
+      <td>${pl.bilde ? `<img class="platebilde" src="${pl.bilde}" alt="">` : ""}</td>
+      <td>Plate ${pl.nr}${flere ? `<br><span class="liten">${esc(pl.fil)}</span>` : ""}</td>
+      <td class="tall">${tid(pl.sekunder)}</td><td class="tall">${g1(pl.gram)} g</td><td class="tall">${kr(pl.kost)}</td></tr>`).join("") +
+      `<tr class="del"><td></td><td>Alle platene</td><td class="tall">${tid(print.sekunder)}</td><td class="tall">${g1(gram)} g</td>` +
+      `<td class="tall">${kr(r.plater.reduce((s, x) => s + x.kost, 0))}</td></tr>`;
+  }
 
   const L = [];
   L.push(`<tr class="overskrift"><td colspan="3">Filament</td></tr>`);
@@ -751,8 +859,12 @@ function lagreHistorikk() {
   if (!print) return;
   const r = regn();
   const liste = hentHistorikk().filter(h => !(h.data.fil === print.fil && h.data.dato === print.dato));
-  liste.unshift({ data: { ...print, bilde: null }, valg: JSON.parse(JSON.stringify(valg)), sum: r.selvkost, printer: r.p.navn });
-  skriv("printkost-historikk", liste.slice(0, 40));
+  const data = { ...print, bilde: null, plater: [], filer: (print.filer || []).map(f => ({ ...f, bilde: null })) };
+  liste.unshift({ data, valg: JSON.parse(JSON.stringify(valg)), sum: r.selvkost, printer: r.p.navn });
+  // Blir lageret fullt, beholdes færre beregninger
+  for (const maks of [40, 20, 10, 3]) {
+    try { localStorage.setItem("printkost-historikk", JSON.stringify(liste.slice(0, maks))); break; } catch (e) {}
+  }
   tegnHistorikk();
 }
 function tegnHistorikk() {
@@ -766,7 +878,9 @@ function tegnHistorikk() {
     </div>`).join("");
   document.querySelectorAll("[data-h]").forEach(el => el.onclick = e => {
     if (e.target.dataset.slett !== undefined) return;
-    const h = hentHistorikk()[el.dataset.h]; print = h.data; valg = Object.assign(nyeValg(), h.valg); tegn();
+    const h = hentHistorikk()[el.dataset.h];
+    print = h.data.filer && h.data.filer.length ? slaaSammen(h.data.filer, h.data) : h.data;
+    valg = Object.assign(nyeValg(), h.valg); tegn();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   document.querySelectorAll("[data-slett]").forEach(el => el.onclick = () => {
@@ -800,7 +914,8 @@ document.querySelector(".faner").addEventListener("click", e => { const b = e.ta
 
 // ---------- Oppstart ----------
 const slipp = $("slipp"), filvelger = $("fil");
-slipp.onclick = () => filvelger.click();
+slipp.onclick = () => { leggTil = false; filvelger.click(); };
+$("leggTilKnapp").onclick = () => { leggTil = true; filvelger.click(); };
 filvelger.onchange = () => { if (filvelger.files[0]) lesFil(filvelger.files[0]); filvelger.value = ""; };
 slipp.ondragover = e => { e.preventDefault(); slipp.classList.add("over"); };
 slipp.ondragleave = () => slipp.classList.remove("over");
