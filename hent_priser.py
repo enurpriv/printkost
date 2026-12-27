@@ -260,6 +260,7 @@ def main():
     data["merknad"] = ("Bambu Lab-filament, pris for 1 kg med spole (kr): medianen av norske nettbutikker som har typen "
                        "(" + ", ".join(b["navn"] for b in BUTIKKER.values()) + "). Samme pris for alle farger innen en type.")
     data.pop("kilde", None)
+    data.pop("feilsok", None)
     data["hentet"] = naa.date().isoformat()
     data["hentetKl"] = naa.strftime("%H:%M")  # norsk tid, vises i programmet
     PRISFIL.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
