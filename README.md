@@ -20,8 +20,9 @@ vises med felt å fylle inn. Binær G-kode (`.bgcode`) kan ikke leses ennå. Du 
 - **⚙️ Innstillinger** øverst til høyre, i faner: Printere, Mine filamenter, Strøm/frakt/deler, Salg, Lagre og hente
 - **Merking:** 💾 huskes, 🟡 forslag som bør sjekkes (til tallet endres eller «Stemmer» trykkes), «gjelder bare denne beregningen»
 - **Ny beregning**, valg om printerslitasje skal tas med, «Lagre som mitt filament», eksport/import av innstillinger til fil
+- **💬 Tilbakemelding** øverst til høyre: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Brukeren får takk i programmet
 
-Laget for PC og for Norge (kroner, norske priser), bare for filamentprintere. Fila leses bare i nettleseren og sendes ikke noe sted.
+Laget for PC og for Norge (kroner, norske priser), bare for filamentprintere. Fila leses bare i nettleseren og sendes ikke noe sted. Det eneste som sendes, er en tilbakemelding brukeren selv skriver og sender.
 
 ## Standardverdier (kan endres under ⚙️)
 | Verdi | Standard |
@@ -54,6 +55,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
+**Versjon 2.8** (27. desember 2026): knappen 💬 Tilbakemelding med skjema (feil, forslag, ros, annet), takk i programmet og ny hjelpefane «Tilbakemelding».
+
 **Versjon 2.7** (27. desember 2026): Bambu-priser fra flere norske butikker (median), hentet hver måned, med oversikt over butikkene under ⚙️ → Mine filamenter.
 Versjon 2.6: «Kjøpt år» per printer (valgfritt, tomt = fra dagen den ble lagt inn), «igjen: X år» ved levetiden, og automatisk «✓ nedbetalt» når levetiden er over (da regnes bare vedlikehold). Ryddigere Salg-fane.
 Versjon 2.5: andre slicere (OrcaSlicer, Creality Print, PrusaSlicer/SuperSlicer, Cura m.fl.) med visning av hva som ble funnet og mangler, hjelpefane «Slicere», og salgsvalgene huskes («Ta med» i ⚙️ → Salg, av for nye brukere).
