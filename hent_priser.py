@@ -90,17 +90,13 @@ def les_elefun(url):
     funn = collections.defaultdict(list)
     linjer = som_tekstlinjer(hent_side(url))
     for i, linje in enumerate(linjer):
-        if linje.lower().startswith("bambu lab") and "petg" in linje.lower():
-            notat("elefun", linje)
-        m = navn_re.match(linje)
-        if not m or m.group(2):
+        if not linje.lower().startswith("bambu lab") or len(linje) > 90:
             continue
-        t = type_fra_navn("Bambu Lab " + m.group(1).split(" - ")[0])
+        t = type_fra_navn(re.sub(r"(?i)\s+1\s?kg\b", "", linje.split(" - ")[0]))
         if not t:
-            notat("elefun", "UKJENT: " + linje)
             continue
         for neste in linjer[i + 1:i + 15]:
-            if navn_re.match(neste):
+            if neste.lower().startswith("bambu lab"):
                 break
             p = pris_re.match(neste.replace("\xa0", " "))
             if p:
@@ -121,7 +117,9 @@ def les_polyalkemi(url):
                 notat("polyalkemi", f"{adr}: {e}")
                 break
             nye = set(re.findall(r'href="(?:https://polyalkemi\.no)?(/bambu-lab/[^"/?#]+/[^"/?#]+)"', side)) - lenker
-            notat("polyalkemi", f"{adr}: {len(side)} tegn, {len(nye)} nye lenker, kategorilenker: {sorted(set(re.findall(r'href=\"(?:https://polyalkemi\\.no)?(/filament/[a-z0-9\-]+)', side)))[:25]}")
+            if side_nr == 1:
+                notat("polyalkemi", f"{adr}: {len(side)} tegn, {len(nye)} nye; sidelenker: {sorted(set(re.findall(r'href=\"([^\"]*(?:page|side|p=|offset|limit)[^\"]*)', side)))[:8]}; "
+                      f"produktlenker eks: {re.findall(r'href=\"(https://polyalkemi\\.no/[^\"/]+/[^\"/]+/[^\"/]+)\"', side)[:4]}; antall-tekst: {re.findall(r'(\\d+)\\s*(?:produkter|varer|treff)', side)[:3]}")
             if not nye:
                 break
             lenker |= nye
@@ -167,9 +165,9 @@ def les_3djake(url):
             continue
         linjer = som_tekstlinjer(side)
         bl = [i for i, l in enumerate(linjer) if l.lower().startswith("bambu lab")]
-        notat("3djake", f"{adr}: {len(side)} tegn, {len(bl)} Bambu-linjer; eks: {[' | '.join(linjer[i:i + 5]) for i in bl[:2]]}")
+        notat("3djake", f"{adr}: {len(bl)} Bambu-linjer; eks: {[' | '.join(linjer[i:i + 6]) for i in bl[3:6]]}")
         for i, linje in enumerate(linjer):
-            if not linje.lower().startswith("bambu lab") or "1.000 g" not in linje and "1000 g" not in linje:
+            if not linje.lower().startswith("bambu lab") or not re.search(r"1[.\s ]?000\s?g|1\s?kg", linje):
                 continue
             t = type_fra_navn(linje)
             if not t:
