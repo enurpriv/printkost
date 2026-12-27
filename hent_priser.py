@@ -55,6 +55,12 @@ def kroner(tekst):
 
 
 TYPER = []   # fylles i main(): kjente typenavn, lengste først
+FEILSOK = collections.defaultdict(list)   # midlertidig: hva som ble sett, for å finjustere leserne
+
+
+def notat(bid, tekst):
+    if len(FEILSOK[bid]) < 60:
+        FEILSOK[bid].append(str(tekst)[:160])
 
 
 def type_fra_navn(navn):
@@ -84,11 +90,14 @@ def les_elefun(url):
     funn = collections.defaultdict(list)
     linjer = som_tekstlinjer(hent_side(url))
     for i, linje in enumerate(linjer):
+        if linje.lower().startswith("bambu lab") and "petg" in linje.lower():
+            notat("elefun", linje)
         m = navn_re.match(linje)
         if not m or m.group(2):
             continue
         t = type_fra_navn("Bambu Lab " + m.group(1).split(" - ")[0])
         if not t:
+            notat("elefun", "UKJENT: " + linje)
             continue
         for neste in linjer[i + 1:i + 15]:
             if navn_re.match(neste):
@@ -108,9 +117,11 @@ def les_polyalkemi(url):
             adr = url + ("/" + kat if kat else "") + (f"?page={side_nr}" if side_nr > 1 else "")
             try:
                 side = hent_side(adr)
-            except Exception:
+            except Exception as e:
+                notat("polyalkemi", f"{adr}: {e}")
                 break
             nye = set(re.findall(r'href="(?:https://polyalkemi\.no)?(/bambu-lab/[^"/?#]+/[^"/?#]+)"', side)) - lenker
+            notat("polyalkemi", f"{adr}: {len(side)} tegn, {len(nye)} nye lenker, kategorilenker: {sorted(set(re.findall(r'href=\"(?:https://polyalkemi\\.no)?(/filament/[a-z0-9\-]+)', side)))[:25]}")
             if not nye:
                 break
             lenker |= nye
@@ -128,6 +139,8 @@ def les_polyalkemi(url):
             continue
         t = type_fra_navn(html.unescape(tittel.group(1)).split(" - Polyalkemi")[0])
         p = kroner(pris.group(1) + " kr")
+        if not t:
+            notat("polyalkemi", "UKJENT: " + tittel.group(1))
         if t and p:
             funn[t].append(p)
         time.sleep(0.3)
@@ -139,8 +152,10 @@ def les_3djake(url):
     sider = {url}
     try:
         forste = hent_side(url)
-    except Exception:
+    except Exception as e:
+        notat("3djake", f"{url}: {e}")
         forste = ""
+    notat("3djake", f"forside {len(forste)} tegn, lenker: {sorted(set(re.findall(r'href=\"(?:https://www\\.3djake\\.no)?(/bambu-lab/[a-z0-9\-]+)', forste)))[:40]}")
     for l in re.findall(r'href="(?:https://www\.3djake\.no)?(/bambu-lab/[a-z0-9\-]+)"', forste):
         if re.search(r"pla|petg|abs|asa|tpu|pc|pa-|pet|fiber|support|pps|filament", l) and not re.search(r"spare|hardware|accessor|printer|scanner|laser", l):
             sider.add("https://www.3djake.no" + l)
@@ -151,6 +166,8 @@ def les_3djake(url):
         except Exception:
             continue
         linjer = som_tekstlinjer(side)
+        bl = [i for i, l in enumerate(linjer) if l.lower().startswith("bambu lab")]
+        notat("3djake", f"{adr}: {len(side)} tegn, {len(bl)} Bambu-linjer; eks: {[' | '.join(linjer[i:i + 5]) for i in bl[:2]]}")
         for i, linje in enumerate(linjer):
             if not linje.lower().startswith("bambu lab") or "1.000 g" not in linje and "1000 g" not in linje:
                 continue
@@ -213,6 +230,7 @@ def main():
                 data["typepris"][t] = data["priser"][kandidat]
                 break
     data["antallButikker"] = antall
+    data["feilsok"] = FEILSOK
     data["butikker"] = butikkinfo
     data["merknad"] = ("Bambu Lab-filament, pris for 1 kg med spole (kr): medianen av norske nettbutikker som har typen "
                        "(" + ", ".join(b["navn"] for b in BUTIKKER.values()) + "). Samme pris for alle farger innen en type.")
