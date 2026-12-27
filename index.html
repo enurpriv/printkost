@@ -482,12 +482,12 @@
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.3</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.4</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.3";   // økes ved hver endring som legges ut
+const VERSJON = "2.4";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true };
@@ -1108,7 +1108,14 @@ $("vNeste").onclick = () => {
 };
 $("vTilbake").onclick = () => { vSteg--; visSteg(); };
 $("vHopp").onclick = () => ferdigVeiviser(true);
-$("veiviser").addEventListener("close", () => { if (!vFerdig && !printere.length) ferdigVeiviser(true); });
+// Esc skal ikke kaste bort det som er skrevet: vinduet lukkes bare med Ferdig eller «Hopp over».
+$("veiviser").addEventListener("cancel", e => e.preventDefault());
+const stegEnFylt = () => $("vNavn").value.trim() && Number($("vPris").value) > 0 && Number($("vWatt").value) > 0;
+$("veiviser").addEventListener("close", () => {
+  if (vFerdig) return;
+  if (stegEnFylt()) ferdigVeiviser(false);       // lukket på en annen måte: ta vare på det som er skrevet
+  else if (!printere.length) ferdigVeiviser(true);
+});
 $("vfLegg").onclick = () => {
   const navn = $("vfNavn").value.trim(), pris = Number($("vfPris").value);
   if (!navn || !(pris > 0)) return;
