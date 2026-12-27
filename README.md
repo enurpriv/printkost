@@ -3,9 +3,9 @@
 **Adresse:** https://enurpriv.github.io/printkost/
 
 ## Hva programmet gjør
-Regner ut hva en 3D-print koster. **Krever Bambu Studio som slicer** (gratis, kan slice for de fleste
-printere, også andre merker). Du drar en slicet fil fra Bambu Studio
-(`.gcode.3mf`, laget med «Export plate sliced file») inn på siden, og får:
+Regner ut hva en 3D-print koster. Virker best med **Bambu Studio og OrcaSlicer** (`.gcode.3mf`), og leser også
+G-kode (`.gcode`) fra Creality Print, PrusaSlicer, SuperSlicer, Cura og andre: det som står i fila hentes, og det som mangler
+vises med felt å fylle inn. Binær G-kode (`.bgcode`) kan ikke leses ennå. Du drar den slicede fila inn på siden, og får:
 - Bilde av platen, navn, printtid og filamentvekt
 - **Mine printere:** egen liste med navn du skriver selv; velges per beregning, og automatisk ut fra fila når navnet passer
 - **Én linje per filament** (farge, type, gram, kr). Velg fra **Mine filamenter** (egne spolepriser) eller Bambu-prisene fra Elefun, eller skriv pris
@@ -53,7 +53,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.4** (27. desember 2026): det du skriver i oppsettet første gang blir ikke lenger borte hvis du trykker Esc.
+**Versjon 2.5** (27. desember 2026): andre slicere (OrcaSlicer, Creality Print, PrusaSlicer/SuperSlicer, Cura m.fl.) med visning av hva som ble funnet og mangler, hjelpefane «Slicere», og salgsvalgene huskes («Ta med» i ⚙️ → Salg, av for nye brukere).
+Versjon 2.4: det du skriver i oppsettet første gang blir ikke lenger borte hvis du trykker Esc.
 Versjon 2.3: «enkel for alle» – oppsett første gang, ⚙️-innstillinger i eget vindu, Ny beregning, 🟡-merking av forslag, slitasje kan tas bort, «Slik får du fila», eksport/import av innstillinger, PC/Norge-merking.
 Versjon 2.2: «Skriv ut / lagre som PDF» også øverst, ved printervalget.
 Versjon 2.1: linje per plate, «Legg til en fil til», riktig fordeling på plater med én del, farger på utskrift/PDF.

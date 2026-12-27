@@ -29,6 +29,10 @@
   .lenkeknapp { border: 0; background: none; color: var(--c1); padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
   .sjekkbanner { background: #2a2618; border: 1px solid #5a4a1e; color: #f3dfa0; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
   .sjekkbanner button { margin-left: 8px; }
+  .sjekkbanner input { width: 70px; }
+  .sjekkbanner .ok { color: #8fd9a8; }
+  .paa { color: var(--gronn); font-size: 12px; font-weight: 700; }
+  #felterSalg { grid-template-columns: 1fr; max-width: 620px; }
   input.forslag, select.forslag { border-color: #e0b400 !important; background: #2a2618 !important; }
   .gulmerke { color: #f3dfa0; font-size: 13px; white-space: nowrap; }
   .bare { color: var(--gul); font-size: 12px; }
@@ -170,7 +174,7 @@
   <div class="hode">
     <div>
       <h1>🧮 Printkost</h1>
-      <p class="ingress">Hva koster en 3D-print? Slipp en slicet fil fra Bambu Studio her, så regner programmet ut kostnaden.</p>
+      <p class="ingress">Hva koster en 3D-print? Slipp en slicet fil her, så regner programmet ut kostnaden.</p>
     </div>
     <div class="hodeknapper">
       <button class="hjelpknapp innstknapp" id="innstKnapp" aria-label="Innstillinger" title="Innstillinger: printere, filamenter og priser">⚙️</button>
@@ -182,12 +186,12 @@
 
   <!-- 1. Velg fil -->
   <div id="slipp" class="ikke-utskrift">
-    <b>Dra .gcode.3mf-fila hit</b><br>
-    <span class="svak">eller klikk for å velge. Lages i Bambu Studio med «Export plate sliced file».<br>
+    <b>Dra den slicede fila hit</b><br>
+    <span class="svak">eller klikk for å velge. .gcode.3mf fra Bambu Studio eller OrcaSlicer, eller G-kode (.gcode) fra PrusaSlicer, Cura og andre.<br>
     Fila leses bare på denne maskinen og sendes ikke noe sted.</span><br>
-    <button class="lenkeknapp" id="slikFil" style="margin-top:8px">Slik får du fila fra Bambu Studio</button><br>
-    <span class="krav">⚠️ Krever Bambu Studio som slicer (gratis). Det kan slice for de fleste printere, også andre merker enn Bambu Lab.</span>
-    <input type="file" id="fil" accept=".3mf" hidden>
+    <button class="lenkeknapp" id="slikFil" style="margin-top:8px">Slik får du fila fra sliceren</button><br>
+    <span class="krav">Best med Bambu Studio eller OrcaSlicer. Fra andre slicere hentes det som står i fila, og du får fylle inn det som mangler.</span>
+    <input type="file" id="fil" accept=".3mf,.gcode,.gco,.g,.bgcode" hidden>
   </div>
   <div id="melding"></div>
 
@@ -203,6 +207,7 @@
       </span>
     </div>
     <div class="liten ikke-utskrift" id="filListe" style="margin-top:8px"></div>
+    <div id="slicerInfo" class="sjekkbanner ikke-utskrift skjult" style="margin-top:12px"></div>
 
     <div class="topp">
       <img id="bilde" alt="Bilde av platen">
@@ -239,7 +244,7 @@
 
     <h3>Hvis den skal selges</h3>
     <div class="boks salg">
-      <div class="liten">Kryssene her gjelder bare denne beregningen. Satsene endres under ⚙️.</div>
+      <div class="liten">💾 Kryssene huskes til du endrer dem. Satsene endres under ⚙️ → Salg.</div>
       <table><tbody id="salgslinjer"></tbody></table>
     </div>
 
@@ -298,7 +303,7 @@
   </div>
   <div class="fp ip" data-p="strom" hidden><div class="felter" id="felterStrom"></div></div>
   <div class="fp ip" data-p="salg" hidden>
-    <p class="liten">Satsene som brukes når du krysser av under «Hvis den skal selges». Kryssene selv er av på hver ny beregning.</p>
+    <p class="liten">Satsene som brukes under «Hvis den skal selges». Kryss av for «Ta med» på det du vil ha med i hver beregning. Kryssene i resultatet og her er de samme, og de huskes til du endrer dem.</p>
     <div class="felter" id="felterSalg"></div>
   </div>
   <div class="fp ip" data-p="lagre" hidden>
@@ -362,6 +367,7 @@
   <div class="dh"><h2 id="hjelpTittel">Om Printkost</h2><button class="lukk" id="hjelpLukk" aria-label="Lukk">✕</button></div>
   <div class="faner" role="tablist">
     <button role="tab" data-f="start" aria-selected="true">Kom i gang</button>
+    <button role="tab" data-f="slicere">Slicere</button>
     <button role="tab" data-f="oppsett">Printere og filament</button>
     <button role="tab" data-f="regning">Slik regnes det</button>
     <button role="tab" data-f="salg">Selge</button>
@@ -372,13 +378,13 @@
     <p>Printkost regner ut hva en 3D-print koster: filament, strøm, slitasje på printeren, ekstra deler og en buffer for feilprint. Hvis tingen skal selges, foreslår den også en salgspris.</p>
     <h4>Hvem det passer for</h4>
     <ul>
-      <li><b>Laget for PC.</b> Er ikke garantert å fungere godt på mobil og nettbrett. Du trenger uansett en PC, fordi den slicede fila lages i Bambu Studio. Bambu Handy-appen på mobilen kan ikke lagre slicede filer.</li>
+      <li><b>Laget for PC.</b> Er ikke garantert å fungere godt på mobil og nettbrett. Du trenger uansett en PC, fordi den slicede fila lages i en slicer på PC. Bambu Handy-appen på mobilen kan ikke lagre slicede filer.</li>
       <li><b>Laget for Norge:</b> kroner, norske filamentpriser og norsk moms. Bruker du det et annet sted, legg inn egne priser.</li>
       <li><b>Bare for filamentprintere</b> (FDM). Resinprintere regnes ikke.</li>
     </ul>
-    <h4>Krever Bambu Studio</h4>
-    <p>Programmet leser filer laget i <b>Bambu Studio</b>, den gratis sliceren fra Bambu Lab. Bambu Studio kan slice for de fleste printere, også andre merker (Creality, Prusa, Anycubic, Elegoo m.fl.), så du kan bruke det selv om printeren ikke er en Bambu. Filer fra andre slicere (Cura, PrusaSlicer, OrcaSlicer) kan ikke leses ennå.</p>
-    <h4>Slik lager du fila</h4>
+    <h4>Hvilken slicer?</h4>
+    <p>Programmet virker best med <b>Bambu Studio</b> og <b>OrcaSlicer</b>, som begge er gratis og kan slice for de fleste printere, også andre merker enn Bambu Lab. Fra Creality Print, PrusaSlicer, SuperSlicer, Cura og andre leses det som står i G-kode-fila, og du får fylle inn det som mangler. Se fanen <b>Slicere</b>.</p>
+    <h4>Slik lager du fila i Bambu Studio eller OrcaSlicer</h4>
     <ol>
       <li>Åpne modellen i Bambu Studio og velg riktig printer og filament.</li>
       <li>Trykk <b>Slice plate</b> øverst til høyre.</li>
@@ -404,8 +410,38 @@
     <ul>
       <li><b>💾 Huskes</b>: alt i ⚙️-vinduet lagres på denne maskinen og brukes neste gang.</li>
       <li><b>🟡 Forslag, bør sjekkes</b>: viktige tall som fortsatt er programmets forslag (printerpris, watt, levetid, printtimer per år og strømpris). Merket blir borte når du endrer tallet eller trykker «✓ Stemmer». Så lenge noe er gult, står det en påminnelse øverst på siden.</li>
-      <li><b>Gjelder bare denne beregningen</b>: en pris du skriver rett på en filamentlinje, beløpet for ekstra deler og kryssene under salg. De huskes ikke til neste gang. Vil du beholde en pris du har skrevet, trykk «💾 Lagre som mitt filament».</li>
+      <li><b>Gjelder bare denne beregningen</b>: en pris du skriver rett på en filamentlinje og beløpet for ekstra deler. De huskes ikke til neste gang. (Kryssene under salg huskes.) Vil du beholde en pris du har skrevet, trykk «💾 Lagre som mitt filament».</li>
       <li><b>⭐</b>: printtimer per år er tallet som betyr mest for slitasjen.</li>
+    </ul>
+  </div>
+
+  <div class="fp" data-p="slicere" hidden>
+    <p>Programmet leser den <b>slicede</b> fila, altså den som skal til printeren. Et prosjekt som ikke er slicet, har ikke printtid og gram.</p>
+    <table>
+      <thead><tr><th>Slicer</th><th>Fil</th><th>Hva som leses</th></tr></thead>
+      <tbody>
+        <tr><td><b>Bambu Studio</b></td><td>.gcode.3mf</td><td>Alt: plater, printtid, gram, type, farge, filamentnavn, printer, bilde og fordeling per del.</td></tr>
+        <tr><td><b>OrcaSlicer</b></td><td>.gcode.3mf eller .gcode</td><td>Nesten alt. .gcode.3mf gir det samme som Bambu Studio.</td></tr>
+        <tr><td><b>Creality Print</b></td><td>.gcode</td><td>Printtid, gram, type, farge, filamentnavn, printer og bilde. Én plate per fil.</td></tr>
+        <tr><td><b>PrusaSlicer, SuperSlicer</b></td><td>.gcode</td><td>Printtid, gram, type, farge, filamentnavn, printer og bilde. Én plate per fil.</td></tr>
+        <tr><td><b>Cura</b></td><td>.gcode</td><td>Printtid og meter filament. Gram regnes ut fra meter og vanlig tetthet (anslag). Type og farge står sjelden i fila, så du velger filament selv.</td></tr>
+        <tr><td>Andre</td><td>.gcode</td><td>Det som står i fila. Det som mangler, fyller du inn.</td></tr>
+      </tbody>
+    </table>
+    <h4>Når noe mangler</h4>
+    <p>Over resultatet står det hvilken slicer fila er fra, hva som ble funnet, og 🟡 hva som mangler. Mangler printtid eller gram, får du felt der du skriver inn tallet sliceren viser. Mangler type, velger du filament på linja.</p>
+    <h4>Begrensninger</h4>
+    <ul>
+      <li><b>Binær G-kode (.bgcode)</b> fra PrusaSlicer kan ikke leses ennå. Slå det av i PrusaSlicer: Printerinnstillinger → Generelt → Firmware → «Binær G-kode», og eksporter på nytt.</li>
+      <li><b>Prosjektfiler</b> (.3mf som ikke er slicet, .stl) har ikke printtid og gram.</li>
+      <li><b>Bambu Handy</b> på mobilen kan ikke lagre slicede filer. Bruk PC.</li>
+      <li>Fra andre slicere enn Bambu Studio og OrcaSlicer blir hver fil én plate. Har prosjektet flere plater, lagrer du én fil per plate og bruker «➕ Legg til en fil til».</li>
+    </ul>
+    <h4>Slik lagrer du G-kode</h4>
+    <ul>
+      <li><b>PrusaSlicer/SuperSlicer:</b> Slice nå → «Eksporter G-kode».</li>
+      <li><b>Cura:</b> Slice → pila ved «Lagre på disk» → velg mappe. Fila slutter på .gcode.</li>
+      <li><b>OrcaSlicer:</b> Slice plate → pila ved Print → «Export plate sliced file» (.gcode.3mf) eller «Export G-code file».</li>
     </ul>
   </div>
 
@@ -453,7 +489,7 @@
   </div>
 
   <div class="fp" data-p="salg" hidden>
-    <p>Skal tingen selges, for eksempel til inntekt for veldedighet, kan du krysse av for tre ting. Alle er av som standard.</p>
+    <p>Skal tingen selges, for eksempel til inntekt for veldedighet, kan du krysse av for tre ting. Alle er av første gang. Krysser du av, huskes det til du tar krysset bort, og «✓ på» viser hva som er med. Du kan også krysse av under ⚙️ → Salg.</p>
     <ul>
       <li><b>Fortjeneste</b> (standard 50 %): påslag på hva printen koster. Betaler også for tiden din.</li>
       <li><b>Frakt og emballasje</b> (standard 99 kr): fast beløp når tingen sendes.</li>
@@ -466,10 +502,10 @@
   <div class="fp" data-p="tips" hidden>
     <h4>Vanlige feil</h4>
     <ul>
-      <li><b>«Fila er ikke slicet»</b>: du har lagret prosjektet (.3mf) i stedet for den slicede fila. Slice og bruk «Export plate sliced file».</li>
-      <li><b>«Dette ser ikke ut som en .3mf-fil»</b>: fila er fra en annen slicer eller skadet. Bruk Bambu Studio.</li>
+      <li><b>«Prosjekt som ikke er slicet»</b>: du har lagret prosjektet, ikke den slicede fila. Slice og lagre G-kode eller .gcode.3mf.</li>
+      <li><b>Pris eller tid virker rar fra en annen slicer</b>: se den gule boksen over resultatet. Der står det hva som mangler, og du kan skrive inn tallene fra sliceren.</li>
       <li><b>Summen virker høy</b>: se på slitasjen. Står printtimer per år lavt, blir hver time dyr. Juster under ⚙️, eller ta bort krysset ved «Slitasje».</li>
-      <li><b>Feil printer valgt</b>: bytt i lista over resultatet. Gi printeren et navn som står i Bambu Studios printernavn (f.eks. «P1S»), så velges den automatisk neste gang.</li>
+      <li><b>Feil printer valgt</b>: bytt i lista over resultatet. Gi printeren et navn som står i slicerens printernavn (f.eks. «P1S»), så velges den automatisk neste gang.</li>
       <li><b>Pris 0 på en filamentlinje</b>: typen er ukjent. Velg filament i lista eller skriv inn prisen.</li>
     </ul>
     <h4>Tips</h4>
@@ -482,15 +518,16 @@
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.4</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.5</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.4";   // økes ved hver endring som legges ut
+const VERSJON = "2.5";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
-const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true };
+const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
+                   salgFortjeneste: false, salgFrakt: false, salgMoms: false };   // salgsvalgene huskes, av for nye brukere
 // Nøytrale forslag for en ny printer. Ingenting her er knyttet til en bestemt person.
 const FORSLAG_PRINTER = { navn: "Min printer", pris: 10000, aar: 3, vedlikehold: 500, timerAar: 500, watt: 200, risiko: 10 };
 const VIKTIGE = ["pris", "aar", "timerAar", "watt"];   // printerfelt som merkes 🟡 til de er sjekket
@@ -534,7 +571,7 @@ const harForslag = () => !inn.sjekket.kwhPris || printere.some(p => VIKTIGE.some
 function visBanner() { $("sjekkBanner").classList.toggle("skjult", !printere.length || !harForslag()); }
 
 // Valg som gjelder én beregning
-const nyeValg = () => ({ ekstra: false, ekstraBelop: inn.ekstraBelop, fortjeneste: false, fraktSalg: false, moms: false,
+const nyeValg = () => ({ ekstra: false, ekstraBelop: inn.ekstraBelop, fortjeneste: inn.salgFortjeneste, fraktSalg: inn.salgFrakt, moms: inn.salgMoms,
                          filvalg: {}, egenPris: {}, printer: null });
 let valg = nyeValg();
 let PRISER = null;      // fra priser.json
@@ -587,6 +624,7 @@ function forslag(f) {
   if (/^Bambu\s/.test(f.navn || "") && PRISER.priser[kort] != null) return "bambu:" + kort;
   const t = (f.type || "").toUpperCase();
   if (PRISER.typepris[t] != null) return "type:" + t;
+  if (!t && PRISER.typepris.PLA != null) return "type:PLA";   // ukjent type (vanlig fra Cura): anta PLA, kan endres
   return "";
 }
 // Rekkefølge: valgt i denne beregningen → husket for samme type og farge → husket for typen → Bambu-forslag
@@ -630,9 +668,17 @@ function autoPrinter(tekst) {
 // ---------- Les printfila ----------
 // Leser én slicet fil (med én eller flere plater) og gir tilbake det som trengs for å regne
 async function lesEnFil(fil) {
-  const zip = await lesZip(await fil.arrayBuffer());
+  const buf = await fil.arrayBuffer();
+  const start = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(4, buf.byteLength)));
+  if (start === "GCDE") throw new Error(`«${fil.name}» er binær G-kode (.bgcode), som ikke kan leses ennå. Slå av binær G-kode i PrusaSlicer (Printerinnstillinger → Generelt → Firmware → «Binær G-kode») og eksporter på nytt.`);
+  if (!start.startsWith("PK")) return lesGkodeFil(new TextDecoder().decode(buf), fil.name);
+  const zip = await lesZip(buf);
   const info = await zip.tekst("Metadata/slice_info.config");
-  if (!info || !/used_g=/.test(info)) throw new Error(`«${fil.name}» er ikke slicet. Slice i Bambu Studio og bruk «Export plate sliced file» eller «Export all sliced file».`);
+  if (!info || !/used_g=/.test(info)) {
+    const gnavn = zip.navn.find(n => /\.gcode$/i.test(n));     // noen slicere legger bare G-koden i 3mf-fila
+    if (gnavn) return lesGkodeFil(await zip.tekst(gnavn), fil.name);
+    throw new Error(`«${fil.name}» er et prosjekt som ikke er slicet. Slice det, og lagre den slicede fila (G-kode eller .gcode.3mf). Se «Slik får du fila».`);
+  }
   const xml = new DOMParser().parseFromString(info, "text/xml");
   let oppsett = {};
   try { oppsett = JSON.parse(await zip.tekst("Metadata/project_settings.config") || "{}"); } catch (e) {}
@@ -678,6 +724,91 @@ async function lesEnFil(fil) {
   if (tittel && tittel[1].trim()) del.navn = tittel[1].trim();
   del.plater.sort((a, b) => a.nr - b.nr);
   del.filament.sort((a, b) => a.id - b.id);
+  const gen = (await zip.tekst("Metadata/model_settings.config") || "") + (modell || "");
+  del.slicer = /OrcaSlicer/i.test(gen) ? "OrcaSlicer" : "Bambu Studio";
+  del.mangler = []; del.anslag = false;
+  return del;
+}
+
+// ---------- Les vanlig G-kode fra andre slicere ----------
+const TETTHET = { PLA: 1.24, PETG: 1.27, PET: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, FLEX: 1.21, PA: 1.14, NYLON: 1.14, PC: 1.20, PVA: 1.23, HIPS: 1.04 };
+const tetthetFor = type => { const t = (type || "").toUpperCase(); for (const k in TETTHET) if (t.includes(k)) return TETTHET[k]; return 1.24; };
+function sekunderFra(t) {          // «1d 2h 3m 4s» eller «2:03:04»
+  if (!t) return 0;
+  let s = 0, funnet = false;
+  for (const [, n, e] of t.matchAll(/(\d+(?:\.\d+)?)\s*([dhms])/g)) { s += Number(n) * { d: 86400, h: 3600, m: 60, s: 1 }[e]; funnet = true; }
+  if (!funnet && /^\d+:\d+(:\d+)?$/.test(t.trim())) { const d = t.trim().split(":").map(Number); s = d.length === 3 ? d[0] * 3600 + d[1] * 60 + d[2] : d[0] * 3600 + d[1] * 60; }
+  return Math.round(s);
+}
+async function lesGkodeFil(g, filnavn) {
+  if (!/^\s*[GMT;]/m.test(g.slice(0, 5000))) throw new Error(`«${filnavn}» ser ikke ut som en slicet fil. Bruk G-kode (.gcode) eller .gcode.3mf.`);
+  // Innstillingene står som kommentarer, i toppen eller bunnen av fila
+  const hode = g.slice(0, 150000), hale = g.slice(-120000), tekst = hode + "\n" + hale;
+  const verdi = navn => { const m = tekst.match(new RegExp("^;\\s*" + navn + "\\s*[:=]\\s*(.*)$", "mi")); return m ? m[1].trim() : null; };
+  const liste = navn => { const v = verdi(navn); return v == null ? [] : v.split(/\s*[;,]\s*/).map(x => x.replace(/^"|"$/g, "").trim()); };
+  const tall = navn => liste(navn).map(Number);
+  const slicer = /PrusaSlicer/i.test(hode) ? "PrusaSlicer" : /SuperSlicer/i.test(hode) ? "SuperSlicer" : /OrcaSlicer/i.test(hode) ? "OrcaSlicer"
+    : /BambuStudio|Bambu Studio/i.test(hode) ? "Bambu Studio" : /Creality.?Print/i.test(hode) ? "Creality Print" : /Cura/i.test(hode) ? "Cura" : /Simplify3D/i.test(hode) ? "Simplify3D"
+    : /ideaMaker/i.test(hode) ? "ideaMaker" : "ukjent slicer";
+
+  // Tid
+  let sek = 0;
+  const tot = tekst.match(/total estimated time:\s*([^;\n]+)/i);
+  if (tot) sek = sekunderFra(tot[1]);
+  if (!sek) sek = sekunderFra(verdi("estimated printing time \\(normal mode\\)"));
+  if (!sek) { const m = hode.match(/^;TIME:(\d+)/m); if (m) sek = Number(m[1]); }
+  if (!sek) { const m = hode.match(/^;PRINT\.TIME:(\d+)/m); if (m) sek = Number(m[1]); }
+  if (!sek) { const m = tekst.match(/;\s*Build time:\s*(\d+) hours? (\d+) minutes?/i); if (m) sek = m[1] * 3600 + m[2] * 60; }
+
+  // Type, farge og navn per filament
+  const typer = liste("filament_type"), farger = liste("filament_colour").concat().length ? liste("filament_colour") : liste("extruder_colour");
+  const navn = liste("filament_settings_id");
+  // Gram: direkte, eller regnet fra lengde
+  let gram = tall("filament used \\[g\\]");
+  let anslag = false;
+  if (!gram.some(x => x > 0)) gram = tall("total filament weight \\[g\\]");
+  if (!gram.some(x => x > 0)) gram = tall("total filament used \\[g\\]");
+  if (!gram.some(x => x > 0)) {
+    let mm = tall("filament used \\[mm\\]");
+    if (!mm.some(x => x > 0)) mm = tall("total filament length \\[mm\\]");
+    if (!mm.some(x => x > 0)) { const m = hode.match(/^;\s*Filament used:\s*(.*)$/mi); if (m) mm = m[1].split(",").map(x => parseFloat(x) * 1000); }   // Cura: meter
+    if (!mm.some(x => x > 0)) { const m = tekst.match(/;\s*Filament length:\s*([\d.]+)\s*mm/i); if (m) mm = [Number(m[1])]; }
+    const diam = tall("filament_diameter"), dens = tall("filament_density");
+    gram = mm.map((v, i) => v > 0 ? v * Math.PI * ((diam[i] || diam[0] || 1.75) / 2) ** 2 * (dens[i] || tetthetFor(typer[i] || typer[0])) / 1000 : 0);
+    anslag = gram.some(x => x > 0);
+  }
+  const del = { fil: filnavn, navn: filnavn.replace(/\.(gcode|gco|g|gcode\.3mf|3mf)$/i, "").replace(/\.gcode$/i, ""), sekunder: sek, filament: [], objekter: {}, plater: [],
+                slicerPrinter: verdi("printer_model") || verdi("printer_settings_id") || (hode.match(/^;\s*(?:MACHINE_NAME|TARGET_MACHINE\.NAME):\s*(.*)$/m) || [])[1] || "",
+                formal: { Modell: 0, "Støtte": 0, "Rensetårn": 0 }, deler: {}, slicer, anslag, mangler: [] };
+  del.slicerPrinter = (del.slicerPrinter || "").replace(/^"|"$/g, "");
+  gram.forEach((g1, i) => {
+    if (!(g1 > 0)) return;
+    del.filament.push({ id: i + 1, type: (typer[i] || "").toUpperCase(), farge: /^#[0-9a-f]{6}/i.test(farger[i] || "") ? farger[i].slice(0, 7).toUpperCase() : "",
+                        navn: navn[i] || "", gram: g1 });
+  });
+  if (!del.filament.length) del.filament.push({ id: 1, type: "", farge: "", navn: "", gram: 0 });
+  del.tetthet = del.filament.map(f => tetthetFor(f.type));
+  // Bilde: det største PNG- eller JPG-bildet i kommentarene
+  let best = null;
+  // PrusaSlicer/Orca: «; thumbnail begin 300x300», Creality Print: «; png begin 300*300»
+  for (const m of hode.matchAll(/; (thumbnail(?:_PNG|_JPG)?|png|jpg) begin (\d+)[x*](\d+)[^\n]*\n([\s\S]*?); (?:thumbnail(?:_PNG|_JPG)?|png|jpg) end/g)) {
+    const areal = m[2] * m[3];
+    if (!best || areal > best.areal) best = { areal, type: /jpg/i.test(m[1]) ? "jpeg" : "png", data: m[4].replace(/[;\s]/g, "") };
+  }
+  if (best) { del.bilde = `data:image/${best.type};base64,${best.data}`; }
+  // Fordeling etter formål og del
+  fordel(g, del, null);
+  const gsum = del.filament.reduce((s, f) => s + f.gram, 0), fsum = Object.values(del.formal).reduce((a, b) => a + b, 0);
+  if (fsum > 0 && gsum > 0) { const k = gsum / fsum; for (const x in del.formal) del.formal[x] *= k; for (const x in del.deler) del.deler[x] *= k; }
+  else { del.formal = { Modell: 0, "Støtte": 0, "Rensetårn": 0 }; del.deler = {}; }
+  delete del.tetthet;
+  // Hva mangler
+  if (!sek) del.mangler.push("tid");
+  if (!gsum) del.mangler.push("gram");
+  if (del.filament.some(f => !f.type)) del.mangler.push("type");
+  if (del.filament.some(f => !f.farge)) del.mangler.push("farge");
+  if (!del.bilde) del.mangler.push("bilde");
+  del.plater = [{ nr: 1, sekunder: sek, gram: gsum, filament: del.filament.map(f => ({ key: filNokkel(f), gram: f.gram })), bilde: del.bilde ? await forminsk(del.bilde, 64) : null }];
   return del;
 }
 
@@ -695,8 +826,8 @@ function slaaSammen(filer, gammel) {
     d.filament.forEach(f => {
       const key = filNokkel(f);
       let rad = p.filament.find(r => r.id === key);
-      if (!rad) { rad = { id: key, type: f.type, farge: f.farge, navn: f.navn, gram: 0 }; p.filament.push(rad); }
-      rad.gram += f.gram;
+      if (!rad) { rad = { id: key, type: f.type, farge: f.farge, navn: f.navn, gram: 0, kilder: [] }; p.filament.push(rad); }
+      rad.gram += f.gram; rad.kilder.push([fi, f.id]);
     });
     (d.plater || []).forEach(pl => p.plater.push({ ...pl, fil: d.navn, filNr: fi }));
     for (const x in d.formal) p.formal[x] = (p.formal[x] || 0) + d.formal[x];
@@ -744,9 +875,11 @@ function fjernFil(i) {
 
 // Går gjennom G-koden og summerer filament etter formål og del (gram)
 function fordel(gkode, nytt, eneste) {
-  const tetthet = (gkode.match(/; filament_density: ([\d.,]+)/) || [, "1.24"])[1].split(",").map(Number);
-  const diam = (gkode.match(/; filament_diameter: ([\d.,]+)/) || [, "1.75"])[1].split(",").map(Number);
+  const liste = re => { const m = gkode.match(re); return m ? m[1].split(/[,;]/).map(Number).filter(x => x > 0) : []; };
+  const tetthet = nytt.tetthet || liste(/; filament_density\s*[:=]\s*([\d.,; ]+)/);
+  const diam = liste(/; filament_diameter\s*[:=]\s*([\d.,; ]+)/);
   let verktoy = 0, formal = "Modell", objekt = null;
+  let absolutt = false, sisteE = 0;     // Cura bruker ofte absolutt E (M82); de andre relativ (M83)
   const mm = {};
   let i = 0;
   while (i < gkode.length) {
@@ -756,18 +889,30 @@ function fordel(gkode, nytt, eneste) {
       const l = gkode.slice(i, slutt);
       if (/^G[0-3]\s/.test(l)) {
         const e = l.indexOf(" E");
-        if (e > 0) { const v = parseFloat(l.slice(e + 2)); if (v) { const k = formal + "|" + (objekt || "") + "|" + verktoy; mm[k] = (mm[k] || 0) + v; } }
-      }
+        if (e > 0) {
+          let v = parseFloat(l.slice(e + 2));
+          if (absolutt && !isNaN(v)) { const ny = v; v = ny - sisteE; sisteE = ny; }
+          if (v) { const k = formal + "|" + (objekt || "") + "|" + verktoy; mm[k] = (mm[k] || 0) + v; }
+        }
+      } else if (/^G92\s/.test(l)) { const e = l.indexOf(" E"); if (e > 0) sisteE = parseFloat(l.slice(e + 2)) || 0; }
+    } else if (c === 77) {             // M
+      if (gkode.startsWith("M82", i)) absolutt = true;
+      else if (gkode.startsWith("M83", i)) absolutt = false;
     } else if (c === 84) {             // T
       const n = gkode.slice(i + 1, slutt).trim();
       if (/^\d+$/.test(n)) verktoy = Number(n);
     } else if (c === 59) {             // ; kommentar
-      const l = gkode.slice(i, Math.min(slutt, i + 60));
-      if (l.startsWith("; FEATURE:")) {
-        const f = l.slice(10).trim();
-        formal = /prime tower|wipe/i.test(f) ? "Rensetårn" : /support/i.test(f) ? "Støtte" : "Modell";
+      const l = gkode.slice(i, Math.min(slutt, i + 120));
+      const typ = l.match(/^;\s?(?:FEATURE|TYPE):\s*(.*)/);
+      if (typ) {
+        const f = typ[1].trim();
+        formal = /prime.?tower|wipe/i.test(f) ? "Rensetårn" : /support/i.test(f) ? "Støtte" : "Modell";
       } else if (l.startsWith("; start printing object")) objekt = l.split(":").pop().trim();
-      else if (l.startsWith("; stop printing object")) objekt = null;
+      else if (l.startsWith("; printing object ")) {          // PrusaSlicer
+        const navn = l.slice(18).replace(/\s+id:\d+.*$/, "").trim(); objekt = navn; nytt.objekter[navn] = navn.replace(/\.(stl|3mf|obj|step)$/i, "");
+      } else if (l.startsWith(";MESH:")) {                     // Cura
+        const navn = l.slice(6).trim(); objekt = navn === "NONMESH" ? null : navn; if (objekt) nytt.objekter[navn] = navn.replace(/\.(stl|3mf|obj)$/i, "");
+      } else if (l.startsWith("; stop printing object")) objekt = null;
     }
     i = slutt + 1;
   }
@@ -780,6 +925,9 @@ function fordel(gkode, nytt, eneste) {
     const del = f === "Rensetårn" ? "Rensetårn (felles)" : (nytt.objekter[oid] || (oid ? "Del " + oid : "Felles"));
     nytt.deler[del] = (nytt.deler[del] || 0) + gram;
   }
+  // Tilbaketrekk utenfor delene kan gi små minustall: de tas bort
+  for (const k in nytt.deler) if (nytt.deler[k] < 0.05) delete nytt.deler[k];
+  for (const k in nytt.formal) if (nytt.formal[k] < 0) nytt.formal[k] = 0;
 }
 
 function forminsk(dataUrl, str = 96) {
@@ -856,6 +1004,7 @@ function tegn() {
   $("filListe").innerHTML = flere ? "Filer i beregningen: " + print.filer.map((f, i) =>
     `<span class="filmerke">${esc(f.fil)} <button class="slett" data-fjern="${i}" title="Ta ut av beregningen">✕</button></span>`).join("") : "";
   document.querySelectorAll("[data-fjern]").forEach(el => el.onclick = () => fjernFil(Number(el.dataset.fjern)));
+  tegnSlicerInfo();
   $("platerBoks").classList.toggle("skjult", r.plater.length < 2);
   if (r.plater.length > 1) {
     $("plater").innerHTML = r.plater.map(pl => `<tr>
@@ -899,9 +1048,10 @@ function tegn() {
 
   const S = [];
   S.push(`<tr><td>Kostnad for printen</td><td></td><td class="tall">${kr(r.selvkost)}</td></tr>`);
-  S.push(`<tr><td><label><input type="checkbox" id="vFortjeneste" ${valg.fortjeneste ? "checked" : ""}>Fortjeneste</label></td><td>${inn.fortjeneste} %</td><td class="tall">${kr(r.fortjeneste)}</td></tr>`);
-  S.push(`<tr><td><label><input type="checkbox" id="vFraktSalg" ${valg.fraktSalg ? "checked" : ""}>Frakt og emballasje</label></td><td>fast beløp</td><td class="tall">${kr(r.fraktSalg)}</td></tr>`);
-  S.push(`<tr><td><label><input type="checkbox" id="vMoms" ${valg.moms ? "checked" : ""}>Moms</label></td><td>${inn.moms} % <span class="liten">(bare hvis du er momsregistrert)</span></td><td class="tall">${kr(r.moms)}</td></tr>`);
+  const paa = on => on ? ' <span class="paa">✓ på</span>' : "";
+  S.push(`<tr><td><label><input type="checkbox" id="vFortjeneste" ${valg.fortjeneste ? "checked" : ""}>Fortjeneste</label>${paa(valg.fortjeneste)}</td><td>${inn.fortjeneste} %</td><td class="tall">${kr(r.fortjeneste)}</td></tr>`);
+  S.push(`<tr><td><label><input type="checkbox" id="vFraktSalg" ${valg.fraktSalg ? "checked" : ""}>Frakt og emballasje</label>${paa(valg.fraktSalg)}</td><td>fast beløp</td><td class="tall">${kr(r.fraktSalg)}</td></tr>`);
+  S.push(`<tr><td><label><input type="checkbox" id="vMoms" ${valg.moms ? "checked" : ""}>Moms</label>${paa(valg.moms)}</td><td>${inn.moms} % <span class="liten">(bare hvis du er momsregistrert)</span></td><td class="tall">${kr(r.moms)}</td></tr>`);
   S.push(`<tr class="sum"><td>Foreslått salgspris</td><td></td><td class="tall salgspris">${kr(Math.ceil(r.salgspris))} kr</td></tr>`);
   $("salgslinjer").innerHTML = S.join("");
 
@@ -944,9 +1094,9 @@ function koble() {
     $("melding").textContent = `Lagret som «${m.navn}» i Mine filamenter. Navnet kan endres under ⚙️.`;
   });
   sett("vEkstraBelop", el => valg.ekstraBelop = Number(el.value) || 0);
-  sett("vFortjeneste", el => valg.fortjeneste = el.checked);
-  sett("vFraktSalg", el => valg.fraktSalg = el.checked);
-  sett("vMoms", el => valg.moms = el.checked);
+  sett("vFortjeneste", el => { valg.fortjeneste = inn.salgFortjeneste = el.checked; lagreAlt(); });
+  sett("vFraktSalg", el => { valg.fraktSalg = inn.salgFrakt = el.checked; lagreAlt(); });
+  sett("vMoms", el => { valg.moms = inn.salgMoms = el.checked; lagreAlt(); });
   document.querySelectorAll("[data-pris]").forEach(el => el.onchange = () => { valg.egenPris[el.dataset.pris] = Number(el.value) || 0; endret(); });
   document.querySelectorAll("[data-velg]").forEach(el => el.onchange = () => {
     const f = print.filament.find(x => String(x.id) === el.dataset.velg);
@@ -956,6 +1106,41 @@ function koble() {
   });
 }
 $("velgPrinter").onchange = e => { valg.printer = e.target.value; valg.autoPrinter = false; husk.printer = e.target.value; lagreAlt(); endret(); };
+
+// Viser hva som ble funnet i filer fra andre slicere, og felt for det som mangler
+const MANGEL = { tid: "printtid", gram: "gram filament", type: "filamenttype", farge: "farge", bilde: "bilde" };
+function tegnSlicerInfo() {
+  const filer = (print.filer || []).map((f, i) => [f, i]).filter(([f]) => f.slicer && (f.slicer !== "Bambu Studio" || (f.mangler || []).length));
+  const boks = $("slicerInfo");
+  boks.classList.toggle("skjult", !filer.length);
+  if (!filer.length) return;
+  boks.innerHTML = filer.map(([f, i]) => {
+    const m = f.mangler || [], u = f.utfylt || {};
+    const funnet = Object.keys(MANGEL).filter(k => !m.includes(k)).map(k => MANGEL[k]);
+    let h = `<div>📄 <b>${esc(f.fil)}</b> er lest fra <b>${esc(f.slicer)}</b>.
+      ${funnet.length ? `<span class="ok">Funnet: ${funnet.join(", ")}.</span>` : ""}
+      ${m.length ? ` 🟡 Mangler: ${m.map(k => MANGEL[k]).join(", ")}.` : ""}</div>`;
+    if (f.anslag) h += `<div class="liten">Gram er regnet ut fra lengden på filamentet og vanlig tetthet for typen, så det er et anslag.</div>`;
+    if (m.includes("tid")) h += `<div style="margin-top:6px">Printtid fra sliceren: <input type="number" min="0" data-tidt="${i}" value="${u.tid ? Math.floor(f.sekunder / 3600) : ""}" placeholder="timer"> t
+      <input type="number" min="0" max="59" data-tidm="${i}" value="${u.tid ? Math.round(f.sekunder % 3600 / 60) : ""}" placeholder="min"> min</div>`;
+    if (m.includes("gram")) h += `<div style="margin-top:6px">Gram filament fra sliceren: <input type="number" min="0" step="0.1" data-gram="${i}" value="${u.gram ? f.filament[0].gram : ""}"> g</div>`;
+    if (m.includes("type")) h += `<div class="liten" style="margin-top:6px">Programmet antar PLA. Velg riktig filament på linja under, så blir prisen riktig.</div>`;
+    return h;
+  }).join("<hr style='border:0;border-top:1px solid #5a4a1e;margin:8px 0'>");
+  const bytt = (i, fn) => { const f = print.filer[i]; f.utfylt = f.utfylt || {}; fn(f); print = slaaSammen(print.filer, print); tegn(); lagreHistorikk(); };
+  boks.querySelectorAll("[data-tidt],[data-tidm]").forEach(el => el.onchange = () => {
+    const i = Number(el.dataset.tidt ?? el.dataset.tidm);
+    const t = Number(boks.querySelector(`[data-tidt="${i}"]`).value) || 0, mn = Number(boks.querySelector(`[data-tidm="${i}"]`).value) || 0;
+    bytt(i, f => { f.sekunder = t * 3600 + mn * 60; if (f.plater[0]) f.plater[0].sekunder = f.sekunder; f.utfylt.tid = true; });
+  });
+  boks.querySelectorAll("[data-gram]").forEach(el => el.onchange = () => {
+    bytt(Number(el.dataset.gram), f => {
+      const g = Number(el.value) || 0; f.filament[0].gram = g; f.utfylt.gram = true;
+      f.formal = { Modell: g, "Støtte": 0, "Rensetårn": 0 }; f.deler = { Felles: g };
+      if (f.plater[0]) { f.plater[0].gram = g; f.plater[0].filament = [{ key: filNokkel(f.filament[0]), gram: g }]; }
+    });
+  });
+}
 
 // ---------- Innstillinger ----------
 function tegnInnstillinger() {
@@ -1014,7 +1199,14 @@ function tegnInnstillinger() {
         ${k === "kwhPris" && !inn.sjekket.kwhPris ? '<button class="stemmer" id="stromStemmer">✓ Stemmer</button>' : ""}</span></label>`;
   $("felterStrom").innerHTML = FELTER_STROM.map(felt).join("") +
     `<p class="liten" style="grid-column:1/-1">Strømpris = strøm + nettleie per kWh, med moms. Står på strømregningen.</p>`;
-  $("felterSalg").innerHTML = FELTER_SALG.map(felt).join("");
+  const STD = { fortjeneste: "salgFortjeneste", fraktSalg: "salgFrakt", moms: "salgMoms" };
+  $("felterSalg").innerHTML = FELTER_SALG.map(f => felt(f).replace("</label>", "") +
+    `<span style="white-space:nowrap"><input type="checkbox" data-salgstd="${STD[f[0]]}" ${inn[STD[f[0]]] ? "checked" : ""}> Ta med${inn[STD[f[0]]] ? ' <span class="paa">✓ på</span>' : ""}</span></label>`).join("");
+  document.querySelectorAll("[data-salgstd]").forEach(el => el.onchange = () => {
+    const k = el.dataset.salgstd; inn[k] = el.checked;
+    const v = { salgFortjeneste: "fortjeneste", salgFrakt: "fraktSalg", salgMoms: "moms" }[k]; valg[v] = el.checked;
+    lagreAlt(); tegnInnstillinger(); tegn();
+  });
   document.querySelectorAll("[data-inn]").forEach(el => el.onchange = () => {
     inn[el.dataset.inn] = Number(el.value) || 0;
     if (el.dataset.inn === "kwhPris") inn.sjekket.kwhPris = true;
