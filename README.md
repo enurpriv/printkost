@@ -69,3 +69,8 @@ Versjonen og når prisene sist ble hentet (dato og klokkeslett) står ved signat
 Versjonen økes ved hver endring som legges ut (`VERSJON` øverst i skriptet i `index.html`).
 Testet med slicede filer for Bambu Lab P3C (Bambu Studio 2.9), også et prosjekt med 5 plater.
 Senere: støtte for andre slicere (OrcaSlicer, PrusaSlicer, Cura).
+
+## Besøkstelling (fra versjon 2.9)
+Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.
