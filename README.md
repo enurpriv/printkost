@@ -16,13 +16,18 @@ printere, også andre merker). Du drar en slicet fil fra Bambu Studio
 - Fordeling av filamentet: modell, støtte og rensetårn, og gram per del
 - Historikk over tidligere beregninger, og utskrift/PDF
 
-Fila leses bare i nettleseren og sendes ikke noe sted.
+- **Oppsett første gang:** tre korte steg (printer, strømpris, egne filamenter). Nye brukere ser ingen andres tall
+- **⚙️ Innstillinger** øverst til høyre, i faner: Printere, Mine filamenter, Strøm/frakt/deler, Salg, Lagre og hente
+- **Merking:** 💾 huskes, 🟡 forslag som bør sjekkes (til tallet endres eller «Stemmer» trykkes), «gjelder bare denne beregningen»
+- **Ny beregning**, valg om printerslitasje skal tas med, «Lagre som mitt filament», eksport/import av innstillinger til fil
 
-## Standardverdier (kan endres under «Innstillinger»)
+Laget for PC og for Norge (kroner, norske priser), bare for filamentprintere. Fila leses bare i nettleseren og sendes ikke noe sted.
+
+## Standardverdier (kan endres under ⚙️)
 | Verdi | Standard |
 | --- | --- |
 | Strømpris | 1 kr/kWh |
-| Eksempelprinter «P3C» | 13 000 kr, 3 år, 800 kr/år, 600 printtimer/år, 210 W, risiko 10 % |
+| Forslag for ny printer | 3 år, 500 kr/år vedlikehold, 500 printtimer/år, risiko 10 % (pris og watt fylles inn i oppsettet) |
 | Frakt filament | 100 kr per 5 ruller |
 | Ekstra deler | 25 kr |
 | Fortjeneste / frakt ved salg / moms | 50 % / 99 kr / 25 % |
@@ -48,7 +53,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.2** (26. desember 2026): «Skriv ut / lagre som PDF» også øverst, ved printervalget.
+**Versjon 2.3** (27. desember 2026): «enkel for alle» – oppsett første gang, ⚙️-innstillinger i eget vindu, Ny beregning, 🟡-merking av forslag, slitasje kan tas bort, «Slik får du fila», eksport/import av innstillinger, PC/Norge-merking.
+Versjon 2.2: «Skriv ut / lagre som PDF» også øverst, ved printervalget.
 Versjon 2.1: linje per plate, «Legg til en fil til», riktig fordeling på plater med én del, farger på utskrift/PDF.
 Versjon 2.0: printerliste, Mine filamenter, ❓-hjelp («Et Enur-program»), automatisk deling.
 Versjonen og når prisene sist ble hentet (dato og klokkeslett) står ved signaturen i hjelpevinduet og nederst på siden.

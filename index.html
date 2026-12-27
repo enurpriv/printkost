@@ -23,6 +23,29 @@
            font: 800 28px/1 system-ui, sans-serif; cursor: pointer; margin-top: 6px;
            box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
   h3 { margin: 26px 0 10px; font-size: 19px; }
+  .hodeknapper { display: flex; gap: 10px; flex: none; }
+  .innstknapp { background: #3a3f4b; color: var(--tekst); font-size: 24px; }
+  .begrensning { margin: -8px 0 14px; }
+  .lenkeknapp { border: 0; background: none; color: var(--c1); padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
+  .sjekkbanner { background: #2a2618; border: 1px solid #5a4a1e; color: #f3dfa0; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+  .sjekkbanner button { margin-left: 8px; }
+  input.forslag, select.forslag { border-color: #e0b400 !important; background: #2a2618 !important; }
+  .gulmerke { color: #f3dfa0; font-size: 13px; white-space: nowrap; }
+  .bare { color: var(--gul); font-size: 12px; }
+  .stemmer { font-size: 13px; padding: 4px 10px; }
+  details.forklar { margin-top: 4px; border: 0; background: none; padding: 0; }
+  details.forklar summary { cursor: pointer; color: var(--c1); font-weight: 400; font-size: 13px; }
+  details.forklar p { margin: 6px 0 0; font-size: 14px; color: var(--svak); }
+  #innst { max-width: min(96vw, 1000px); }
+  .innsttopp { padding: 8px 18px 0; margin: 0; }
+  .vsteg { display: none; } .vsteg.vis { display: block; }
+  .vfelt { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; margin: 10px 0; }
+  .vfelt input[type=text] { width: 220px; }
+  .vfelt input[type=number], .vfelt select { width: 160px; }
+  .vfelt .hint { grid-column: 1 / -1; margin-top: -4px; }
+  .vknapper { display: flex; justify-content: space-between; gap: 10px; padding: 0 18px 18px; flex-wrap: wrap; }
+  .vknapper .hoved { background: var(--gronn); border-color: var(--gronn); color: #0f1a14; font-weight: 700; }
+  .feil { border-color: var(--rod) !important; }
   .boks { background: var(--kort); border: 1px solid var(--kant); border-radius: 16px; padding: 16px 18px; }
   .svak { color: var(--svak); }
   button, .knapp { font: inherit; border: 1px solid var(--kant); background: #262a33; color: var(--tekst);
@@ -149,14 +172,20 @@
       <h1>🧮 Printkost</h1>
       <p class="ingress">Hva koster en 3D-print? Slipp en slicet fil fra Bambu Studio her, så regner programmet ut kostnaden.</p>
     </div>
-    <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
+    <div class="hodeknapper">
+      <button class="hjelpknapp innstknapp" id="innstKnapp" aria-label="Innstillinger" title="Innstillinger: printere, filamenter og priser">⚙️</button>
+      <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
+    </div>
   </div>
+  <p class="liten begrensning">Laget for PC og for norske forhold (kroner og norske filamentpriser). Er ikke garantert å fungere godt på mobil og nettbrett.</p>
+  <div id="sjekkBanner" class="sjekkbanner skjult ikke-utskrift">🟡 Noen tall er fortsatt programmets forslag og bør sjekkes, ellers kan summen bli feil.<button id="sjekkKnapp">Sjekk dem under ⚙️</button></div>
 
   <!-- 1. Velg fil -->
   <div id="slipp" class="ikke-utskrift">
     <b>Dra .gcode.3mf-fila hit</b><br>
     <span class="svak">eller klikk for å velge. Lages i Bambu Studio med «Export plate sliced file».<br>
     Fila leses bare på denne maskinen og sendes ikke noe sted.</span><br>
+    <button class="lenkeknapp" id="slikFil" style="margin-top:8px">Slik får du fila fra Bambu Studio</button><br>
     <span class="krav">⚠️ Krever Bambu Studio som slicer (gratis). Det kan slice for de fleste printere, også andre merker enn Bambu Lab.</span>
     <input type="file" id="fil" accept=".3mf" hidden>
   </div>
@@ -168,6 +197,7 @@
       <label>🖨️ Printer: <select id="velgPrinter"></select></label>
       <span class="liten" id="printerMerknad"></span>
       <span class="knapper">
+      <button id="nyBeregning" title="Tøm bildet og start på nytt med en ny fil">🆕 Ny beregning</button>
       <button id="leggTilKnapp" title="Legg sammen med en fil til, f.eks. resten av prosjektet">➕ Legg til en fil til</button>
       <button onclick="window.print()" title="Skriv ut beregningen eller lagre den som PDF">🖨️ Skriv ut / lagre som PDF</button>
       </span>
@@ -209,6 +239,7 @@
 
     <h3>Hvis den skal selges</h3>
     <div class="boks salg">
+      <div class="liten">Kryssene her gjelder bare denne beregningen. Satsene endres under ⚙️.</div>
       <table><tbody id="salgslinjer"></tbody></table>
     </div>
 
@@ -226,32 +257,6 @@
     </p>
   </div>
 
-  <!-- 3. Innstillinger -->
-  <details id="innstillinger" class="ikke-utskrift">
-    <summary>⚙️ Innstillinger: printere, filamenter og priser (huskes på denne maskinen)</summary>
-
-    <div class="gruppe">Mine printere</div>
-    <p class="liten">Legg inn printerne dine med navnet du vil. Slitasjen regnes som (innkjøp ÷ levetid + vedlikehold per år) ÷ printtimer per år.</p>
-    <div class="liste"><table>
-      <thead><tr><th>Navn</th><th class="tall">Innkjøp kr</th><th class="tall">Levetid år</th><th class="tall">Vedlikehold kr/år</th>
-        <th class="tall">Timer/år</th><th class="tall">Watt</th><th class="tall">Risiko %</th><th class="tall">Kr/time</th><th></th></tr></thead>
-      <tbody id="printerListe"></tbody>
-    </table></div>
-    <p><button id="nyPrinter">+ Legg til printer</button></p>
-
-    <div class="gruppe">Mine filamenter</div>
-    <p class="liten">Egne spoler med prisen du betalte per kg. De vises øverst i valglista på hver filamentlinje, over Bambu-forslagene fra Elefun.</p>
-    <div class="liste"><table>
-      <thead><tr><th>Navn</th><th>Type</th><th class="tall">Kr per kg</th><th></th></tr></thead>
-      <tbody id="filamentListe"></tbody>
-    </table></div>
-    <p><button id="nyttFilament">+ Legg til filament</button></p>
-
-    <div class="felter" id="felter"></div>
-    <p class="liten" id="prisinfo"></p>
-    <p><button id="nullstill">Tilbake til standardverdier for strøm, frakt og salg</button></p>
-  </details>
-
   <!-- 4. Historikk -->
   <div class="ikke-utskrift">
     <h3>Tidligere beregninger</h3>
@@ -261,6 +266,96 @@
 
   <footer>Bambu-filamentpriser: Bambu Lab hos Elefun, 1 kg med spole, oppdateres automatisk. <span id="versjonLinje"></span></footer>
 </div>
+
+<!-- Innstillinger -->
+<dialog id="innst" aria-labelledby="innstTittel">
+  <div class="dh"><h2 id="innstTittel">⚙️ Innstillinger</h2><button class="lukk" id="innstLukk" aria-label="Lukk">✕</button></div>
+  <p class="liten innsttopp">💾 Alt du legger inn her huskes på denne maskinen og brukes neste gang. 🟡 betyr at tallet fortsatt er programmets forslag og bør sjekkes.</p>
+  <div class="faner" role="tablist" id="innstFaner">
+    <button role="tab" data-f="printere" aria-selected="true">Printere</button>
+    <button role="tab" data-f="filamenter">Mine filamenter</button>
+    <button role="tab" data-f="strom">Strøm, frakt og deler</button>
+    <button role="tab" data-f="salg">Salg</button>
+    <button role="tab" data-f="lagre">Lagre og hente</button>
+  </div>
+  <div class="fp ip" data-p="printere">
+    <p class="liten">Legg inn printerne dine med navnet du vil. Slitasjen regnes som (innkjøp ÷ levetid + vedlikehold per år) ÷ printtimer per år. ⭐ <b>Printtimer per år</b> betyr mest for slitasjen.</p>
+    <div class="liste"><table>
+      <thead><tr><th>Navn</th><th class="tall">Innkjøp kr</th><th class="tall">Levetid år</th><th class="tall">Vedlikehold kr/år</th>
+        <th class="tall" title="Betyr mest for slitasjen">Timer/år ⭐</th><th class="tall">Watt</th><th class="tall">Risiko %</th><th class="tall">Kr/time</th><th></th></tr></thead>
+      <tbody id="printerListe"></tbody>
+    </table></div>
+    <p><button id="nyPrinter">+ Legg til printer</button></p>
+  </div>
+  <div class="fp ip" data-p="filamenter" hidden>
+    <p class="liten">Egne spoler med prisen du betalte per kg. De vises øverst i valglista på hver filamentlinje, over Bambu-prisene. Har spolen en annen vekt enn 1 kg: pris ÷ vekt i kg.</p>
+    <div class="liste"><table>
+      <thead><tr><th>Navn</th><th>Type</th><th class="tall">Kr per kg</th><th></th></tr></thead>
+      <tbody id="filamentListe"></tbody>
+    </table></div>
+    <p><button id="nyttFilament">+ Legg til filament</button></p>
+    <p class="liten" id="prisinfo"></p>
+  </div>
+  <div class="fp ip" data-p="strom" hidden><div class="felter" id="felterStrom"></div></div>
+  <div class="fp ip" data-p="salg" hidden>
+    <p class="liten">Satsene som brukes når du krysser av under «Hvis den skal selges». Kryssene selv er av på hver ny beregning.</p>
+    <div class="felter" id="felterSalg"></div>
+  </div>
+  <div class="fp ip" data-p="lagre" hidden>
+    <h4>Flytte innstillingene til en annen PC eller nettleser</h4>
+    <p class="liten">Lagre printere, egne filamenter og priser i en fil, og hent den inn igjen et annet sted. Tidligere beregninger blir ikke med.</p>
+    <p><button id="eksport">💾 Lagre innstillingene i en fil</button> <button id="importKnapp">📂 Hent innstillinger fra fil</button>
+      <input type="file" id="importFil" accept=".json,application/json" hidden></p>
+    <p class="liten" id="importMelding"></p>
+    <h4>Starte på nytt</h4>
+    <p><button id="startVeiviser">Kjør oppsettet for første gang på nytt</button></p>
+    <p><button id="nullstill">Tilbake til standardverdier for strøm, frakt og salg</button></p>
+  </div>
+</dialog>
+
+<!-- Oppsett første gang -->
+<dialog id="veiviser" aria-labelledby="vTittel">
+  <div class="dh"><h2 id="vTittel">Velkommen til Printkost</h2></div>
+  <div class="fp">
+    <div class="vsteg vis" data-steg="1">
+      <p>Programmet regner ut hva en 3D-print koster. Først trenger det å vite litt om printeren din. Det tar et halvt minutt, og alt kan endres senere under ⚙️.</p>
+      <h4>Steg 1 av 3: Din printer</h4>
+      <div class="vfelt">
+        <label for="vNavn">Navn på printeren</label><input type="text" id="vNavn" placeholder="f.eks. P1S eller Ender 3">
+        <label for="vPris">Hva kostet den? (kr)</label><input type="number" id="vPris" min="0" step="500" placeholder="f.eks. 8000">
+        <label for="vWatt">Strømforbruk mens den printer (watt)</label><input type="number" id="vWatt" min="0" step="10" placeholder="f.eks. 150–350">
+        <span class="liten hint">Står ofte i printerens tekniske data. Usikker? 200 W er et vanlig snitt.</span>
+        <label for="vAar">Hvor mange år skal den vare? 🟡</label><input type="number" id="vAar" min="0.5" step="0.5" value="3">
+        <label for="vVedl">Vedlikehold per år (kr) 🟡</label><input type="number" id="vVedl" min="0" step="100" value="500">
+        <span class="liten hint">Dyser, plater, smøring og reparasjoner.</span>
+        <label for="vTimer">Printtimer per år ⭐ 🟡</label><input type="number" id="vTimer" min="1" step="50" value="500">
+        <span class="liten hint">Betyr mest for slitasjen. 500 timer er omtrent 10 timer i uka.</span>
+        <label for="vRisiko">Buffer for feilprint (%) 🟡</label><input type="number" id="vRisiko" min="0" step="1" value="10">
+      </div>
+      <p class="liten">🟡 = programmets forslag. Du kan la dem stå og sjekke dem senere.</p>
+    </div>
+    <div class="vsteg" data-steg="2">
+      <h4>Steg 2 av 3: Strømpris</h4>
+      <div class="vfelt"><label for="vStrom">Hva betaler du per kWh, alt inkludert? (kr) 🟡</label><input type="number" id="vStrom" min="0" step="0.05" value="1"></div>
+      <p class="liten">Strømpris + nettleie per kWh, med moms. Står på strømregningen. 1 kr er et romslig snitt i Norge. Strøm er som regel en liten del av summen.</p>
+    </div>
+    <div class="vsteg" data-steg="3">
+      <h4>Steg 3 av 3: Egne filamenter (valgfritt)</h4>
+      <p class="liten">Programmet bruker Bambu Labs priser fra en norsk butikk som standard. Bruker du andre merker eller betalte en annen pris, kan du legge dem inn her. Du kan også hoppe over og gjøre det senere.</p>
+      <div class="vfelt">
+        <label for="vfNavn">Navn</label><input type="text" id="vfNavn" placeholder="f.eks. eSun PLA+ svart">
+        <label for="vfType">Type</label><select id="vfType"></select>
+        <label for="vfPris">Kr per kg</label><input type="number" id="vfPris" min="0" step="1" placeholder="f.eks. 220">
+      </div>
+      <p><button id="vfLegg">+ Legg til</button></p>
+      <ul class="liten" id="vfListe"></ul>
+    </div>
+  </div>
+  <div class="vknapper">
+    <button id="vHopp">Hopp over, bruk forslag</button>
+    <span><button id="vTilbake" hidden>Tilbake</button> <button id="vNeste" class="hoved">Neste</button></span>
+  </div>
+</dialog>
 
 <!-- Hjelpevinduet -->
 <dialog id="hjelp" aria-labelledby="hjelpTittel">
@@ -275,6 +370,12 @@
 
   <div class="fp" data-p="start">
     <p>Printkost regner ut hva en 3D-print koster: filament, strøm, slitasje på printeren, ekstra deler og en buffer for feilprint. Hvis tingen skal selges, foreslår den også en salgspris.</p>
+    <h4>Hvem det passer for</h4>
+    <ul>
+      <li><b>Laget for PC.</b> Er ikke garantert å fungere godt på mobil og nettbrett. Du trenger uansett en PC, fordi den slicede fila lages i Bambu Studio. Bambu Handy-appen på mobilen kan ikke lagre slicede filer.</li>
+      <li><b>Laget for Norge:</b> kroner, norske filamentpriser og norsk moms. Bruker du det et annet sted, legg inn egne priser.</li>
+      <li><b>Bare for filamentprintere</b> (FDM). Resinprintere regnes ikke.</li>
+    </ul>
     <h4>Krever Bambu Studio</h4>
     <p>Programmet leser filer laget i <b>Bambu Studio</b>, den gratis sliceren fra Bambu Lab. Bambu Studio kan slice for de fleste printere, også andre merker (Creality, Prusa, Anycubic, Elegoo m.fl.), så du kan bruke det selv om printeren ikke er en Bambu. Filer fra andre slicere (Cura, PrusaSlicer, OrcaSlicer) kan ikke leses ennå.</p>
     <h4>Slik lager du fila</h4>
@@ -295,28 +396,40 @@
       <li>Kryss av for <b>ekstra deler</b> hvis du bruker skruer, magneter eller lignende.</li>
       <li>Totalen står øverst og i tabellen. Endrer du noe, regnes alt ut på nytt med en gang.</li>
     </ol>
-    <p>Første gang bør du åpne <b>⚙️ Innstillinger</b> nederst og legge inn dine printere, egne filamenter og strømpris.</p>
+    <h4>Første gang</h4>
+    <p>Første gang du åpner programmet, kommer et kort oppsett i tre steg: printeren din, strømprisen og eventuelle egne filamenter. Alt kan endres senere med <b>⚙️</b> øverst til høyre, og oppsettet kan kjøres på nytt derfra (fanen «Lagre og hente»).</p>
+    <h4>Ny beregning</h4>
+    <p>Knappen <b>🆕 Ny beregning</b> over resultatet tømmer bildet, så du kan slippe inn en ny fil. Den gamle beregningen ligger fortsatt under «Tidligere beregninger».</p>
+    <h4>Merkene</h4>
+    <ul>
+      <li><b>💾 Huskes</b>: alt i ⚙️-vinduet lagres på denne maskinen og brukes neste gang.</li>
+      <li><b>🟡 Forslag, bør sjekkes</b>: viktige tall som fortsatt er programmets forslag (printerpris, watt, levetid, printtimer per år og strømpris). Merket blir borte når du endrer tallet eller trykker «✓ Stemmer». Så lenge noe er gult, står det en påminnelse øverst på siden.</li>
+      <li><b>Gjelder bare denne beregningen</b>: en pris du skriver rett på en filamentlinje, beløpet for ekstra deler og kryssene under salg. De huskes ikke til neste gang. Vil du beholde en pris du har skrevet, trykk «💾 Lagre som mitt filament».</li>
+      <li><b>⭐</b>: printtimer per år er tallet som betyr mest for slitasjen.</li>
+    </ul>
   </div>
 
   <div class="fp" data-p="oppsett" hidden>
     <h4>Mine printere</h4>
-    <p>Under ⚙️ Innstillinger → Mine printere legger du inn hver printer du har, med navnet du selv vil bruke (f.eks. «P3C» eller «Gamle Ender»). For hver printer fyller du inn:</p>
+    <p>Under ⚙️ → Printere legger du inn hver printer du har, med navnet du selv vil bruke (f.eks. «P1S» eller «Gamle Ender»). For hver printer fyller du inn:</p>
     <ul>
       <li><b>Innkjøp</b>: hva printeren kostet. Er den gammel og «nedbetalt», kan du skrive 0.</li>
       <li><b>Levetid</b>: hvor mange år du regner med å bruke den.</li>
       <li><b>Vedlikehold</b>: anslag per år for dyser, plater, smøring og reparasjoner.</li>
       <li><b>Timer/år</b>: hvor mange timer den printer i året. Dette tallet betyr mest for slitasjen. Sjekk total printtid i printerens app etter noen måneder og juster.</li>
-      <li><b>Watt</b>: snittforbruk mens den printer. Bambu Lab P3C: ca. 210 W med PLA. Står ofte i printerens tekniske data.</li>
+      <li><b>Watt</b>: snittforbruk mens den printer, vanligvis 150–350 W. Står ofte i printerens tekniske data.</li>
       <li><b>Risiko %</b>: buffer for feilprint. En stabil printer kan ha 5–10 %, en eldre eller mer kranglete 15–20 %.</li>
     </ul>
     <p>Kolonnen <b>Kr/time</b> viser hva printeren koster per printtime med tallene du har lagt inn.</p>
     <h4>Velge printer</h4>
-    <p>Fila sier hvilken printer den er slicet for. Har en av printerne dine et navn som finnes i den teksten (f.eks. «P3C»), velges den automatisk. Ellers brukes den du valgte sist. Du kan alltid bytte i lista over resultatet.</p>
+    <p>Fila sier hvilken printer den er slicet for. Har en av printerne dine et navn som finnes i den teksten (f.eks. «P1S»), velges den automatisk. Ellers brukes den du valgte sist. Du kan alltid bytte i lista over resultatet.</p>
     <h4>Mine filamenter</h4>
-    <p>Under ⚙️ Innstillinger → Mine filamenter legger du inn egne spoler: navn (f.eks. «eSun PLA+ svart»), type og hva du betalte per kg. Har spolen en annen vekt enn 1 kg, regner du om: pris ÷ vekt i kg.</p>
+    <p>Under ⚙️ → Mine filamenter legger du inn egne spoler: navn (f.eks. «eSun PLA+ svart»), type og hva du betalte per kg. Har spolen en annen vekt enn 1 kg, regner du om: pris ÷ vekt i kg.</p>
     <h4>Velge filament på hver linje</h4>
-    <p>Hver farge i printen har sin egen linje. I valglista står <b>Mine filamenter</b> øverst og <b>Bambu Lab hos Elefun</b> under. Programmet foreslår Bambu-prisen for samme type, og husker hva du valgte sist for hver type. Du kan også skrive en pris direkte i prisfeltet; den gjelder bare denne beregningen.</p>
-    <p>Bambu-prisene hentes automatisk fra Elefun og oppdateres omtrent hver 100. dag. Datoen står nederst under Innstillinger.</p>
+    <p>Hver farge i printen har sin egen linje. I valglista står <b>Mine filamenter</b> øverst og <b>Bambu Lab hos Elefun</b> under. Programmet foreslår Bambu-prisen for samme type, og husker hva du valgte sist for hver type. Du kan også skrive en pris direkte i prisfeltet; den gjelder bare denne beregningen, med mindre du trykker «💾 Lagre som mitt filament».</p>
+    <p>Bambu-prisene hentes automatisk fra Elefun og oppdateres omtrent hver 100. dag. Datoen står under ⚙️ → Mine filamenter og nederst i dette vinduet.</p>
+    <h4>Flytte til en annen PC</h4>
+    <p>Under ⚙️ → Lagre og hente kan du lagre innstillingene (printere, egne filamenter og priser) i en fil, og hente fila inn i Printkost på en annen PC eller i en annen nettleser.</p>
   </div>
 
   <div class="fp" data-p="regning" hidden>
@@ -325,10 +438,10 @@
     <h4>Printeren</h4>
     <ul>
       <li><b>Strøm</b> = printtid i timer × watt ÷ 1000 × strømpris per kWh. Standard strømpris er 1 kr/kWh, som gir litt å gå på. Fastleddet i nettleia tas ikke med, fordi det ikke øker av en print.</li>
-      <li><b>Slitasje</b> = printtid i timer × printerens kr/time.</li>
+      <li><b>Slitasje</b> = printtid i timer × printerens kr/time. Kr/time = (innkjøp ÷ levetid + vedlikehold per år) ÷ printtimer per år. Vil du bare se hva materialet og strømmen koster, tar du bort krysset ved «Slitasje» i resultatet. Valget huskes.</li>
     </ul>
     <h4>Ekstra deler</h4>
-    <p>Skruer, magneter, gjengeinnsatser, lim og lignende. Kryss av og skriv beløpet. Standardbeløpet (25 kr) endres under Innstillinger.</p>
+    <p>Skruer, magneter, gjengeinnsatser, lim og lignende. Kryss av og skriv beløpet. Standardbeløpet (25 kr) endres under ⚙️ → Strøm, frakt og deler.</p>
     <h4>Risiko</h4>
     <p>Printerens risikoprosent av summen av filament, printeren og ekstra deler. Den dekker feilprint, testprint og deler som må printes på nytt.</p>
     <h4>Totalt</h4>
@@ -346,7 +459,7 @@
       <li><b>Frakt og emballasje</b> (standard 99 kr): fast beløp når tingen sendes.</li>
       <li><b>Moms</b> (25 %): bare hvis du er momsregistrert. Det trengs først når salget passerer 50 000 kr i løpet av 12 måneder.</li>
     </ul>
-    <p><b>Foreslått salgspris</b> = (kostnad + fortjeneste + frakt) + moms, rundet opp til hele kroner. Prosentene og fraktbeløpet endres under Innstillinger.</p>
+    <p><b>Foreslått salgspris</b> = (kostnad + fortjeneste + frakt) + moms, rundet opp til hele kroner. Prosentene og fraktbeløpet endres under ⚙️ → Salg.</p>
     <p>Tips: skriv ut eller lagre som PDF og legg ved når du gir bort noe, så vet mottakeren hva tingen er verdt.</p>
   </div>
 
@@ -355,7 +468,8 @@
     <ul>
       <li><b>«Fila er ikke slicet»</b>: du har lagret prosjektet (.3mf) i stedet for den slicede fila. Slice og bruk «Export plate sliced file».</li>
       <li><b>«Dette ser ikke ut som en .3mf-fil»</b>: fila er fra en annen slicer eller skadet. Bruk Bambu Studio.</li>
-      <li><b>Feil printer valgt</b>: bytt i lista over resultatet. Gi printeren et navn som står i Bambu Studios printernavn (f.eks. «P3C»), så velges den automatisk neste gang.</li>
+      <li><b>Summen virker høy</b>: se på slitasjen. Står printtimer per år lavt, blir hver time dyr. Juster under ⚙️, eller ta bort krysset ved «Slitasje».</li>
+      <li><b>Feil printer valgt</b>: bytt i lista over resultatet. Gi printeren et navn som står i Bambu Studios printernavn (f.eks. «P1S»), så velges den automatisk neste gang.</li>
       <li><b>Pris 0 på en filamentlinje</b>: typen er ukjent. Velg filament i lista eller skriv inn prisen.</li>
     </ul>
     <h4>Tips</h4>
@@ -363,47 +477,61 @@
       <li>Rensetårnet kan være en stor del av forbruket ved mange farger. Se «Filamentet fordelt».</li>
       <li>Slitasjen veier ofte like tungt som filamentet på lange printer. Juster timer per år når du vet hvor mye du faktisk printer.</li>
       <li>Klikk på en tidligere beregning for å åpne den igjen. Krysset ✕ sletter den.</li>
-      <li>Alt du legger inn lagres bare i nettleseren på denne maskinen. På en annen PC eller nettleser starter du med standardverdier.</li>
+      <li>Alt du legger inn lagres bare i nettleseren på denne maskinen. På en annen PC eller nettleser starter du med oppsettet på nytt, eller henter innstillingsfila (⚙️ → Lagre og hente).</li>
       <li>Knappen «Skriv ut / lagre som PDF» står både øverst ved printervalget og nederst på siden. Utskrift/PDF skjuler knapper og valglister, så arket blir rent. Fargene på stolpene og filamentprikkene kommer med.</li>
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.2</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.3</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.2";   // økes ved hver endring som legges ut
+const VERSJON = "2.3";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
-const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25 };
-const STANDARD_PRINTER = { navn: "P3C", pris: 13000, aar: 3, vedlikehold: 800, timerAar: 600, watt: 210, risiko: 10 };
-const FELTER = [
+const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true };
+// Nøytrale forslag for en ny printer. Ingenting her er knyttet til en bestemt person.
+const FORSLAG_PRINTER = { navn: "Min printer", pris: 10000, aar: 3, vedlikehold: 500, timerAar: 500, watt: 200, risiko: 10 };
+const VIKTIGE = ["pris", "aar", "timerAar", "watt"];   // printerfelt som merkes 🟡 til de er sjekket
+const FELTER_STROM = [
   ["Strøm", null], ["kwhPris", "Strømpris (kr per kWh)", 0.05],
   ["Frakt på filament", null], ["frakt", "Frakt per bestilling (kr)", 10], ["ruller", "Ruller per bestilling", 1],
-  ["Ekstra deler", null], ["ekstraBelop", "Standardbeløp (kr)", 5],
-  ["Salg", null], ["fortjeneste", "Fortjeneste (%)", 5], ["fraktSalg", "Frakt og emballasje (kr)", 10], ["moms", "Moms (%)", 1]
+  ["Ekstra deler", null], ["ekstraBelop", "Standardbeløp (kr)", 5]
 ];
+const FELTER_SALG = [["fortjeneste", "Fortjeneste (%)", 5], ["fraktSalg", "Frakt og emballasje (kr)", 10], ["moms", "Moms (%)", 1]];
 const les = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const skriv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const nyId = () => Math.random().toString(36).slice(2, 9);
 
-let lagret = les("printkost-innstillinger", {});
+let lagret = les("printkost-innstillinger", null);
+const harGamle = !!lagret;
+lagret = lagret || {};
 let inn = {};
 for (const k in STANDARD) inn[k] = lagret[k] != null ? lagret[k] : STANDARD[k];
+inn.sjekket = lagret.sjekket || (harGamle ? { kwhPris: true } : {});   // tidligere brukere har allerede valgt strømpris
 let printere = les("printkost-printere", null);
-if (!printere || !printere.length) {   // første gang: lag P3C, og ta med gamle tall fra versjon 1 hvis de finnes
-  printere = [{ id: nyId(), navn: STANDARD_PRINTER.navn,
-    pris: lagret.printerPris ?? STANDARD_PRINTER.pris, aar: lagret.aar ?? STANDARD_PRINTER.aar,
-    vedlikehold: lagret.vedlikehold ?? STANDARD_PRINTER.vedlikehold, timerAar: lagret.timerAar ?? STANDARD_PRINTER.timerAar,
-    watt: lagret.watt ?? STANDARD_PRINTER.watt, risiko: lagret.risiko ?? STANDARD_PRINTER.risiko }];
+let forsteGang = false;
+if (printere && printere.length) {
+  printere.forEach(p => { if (!p.sjekket) p.sjekket = Object.fromEntries(VIKTIGE.map(k => [k, true])); });
+} else if (lagret.printerPris != null) {   // tall fra versjon 1
+  printere = [{ id: nyId(), navn: "Min printer", pris: lagret.printerPris, aar: lagret.aar ?? 3, vedlikehold: lagret.vedlikehold ?? 500,
+    timerAar: lagret.timerAar ?? 500, watt: lagret.watt ?? 200, risiko: lagret.risiko ?? 10, sjekket: Object.fromEntries(VIKTIGE.map(k => [k, true])) }];
+} else {                                   // helt ny bruker: oppsettet vises
+  printere = [];
+  forsteGang = true;
 }
+const nyForslagsprinter = navn => ({ id: nyId(), ...FORSLAG_PRINTER, navn: navn || FORSLAG_PRINTER.navn, sjekket: {} });
 let mineFil = les("printkost-filamenter", []);
 let husk = les("printkost-husk", { printer: null, filament: {} });
 function lagreAlt() {
+  if (!printere.length) return;   // ingenting lagres før oppsettet er gjort
   skriv("printkost-innstillinger", inn); skriv("printkost-printere", printere);
   skriv("printkost-filamenter", mineFil); skriv("printkost-husk", husk);
+  visBanner();
 }
+const harForslag = () => !inn.sjekket.kwhPris || printere.some(p => VIKTIGE.some(k => !(p.sjekket || {})[k]));
+function visBanner() { $("sjekkBanner").classList.toggle("skjult", !printere.length || !harForslag()); }
 
 // Valg som gjelder én beregning
 const nyeValg = () => ({ ekstra: false, ekstraBelop: inn.ekstraBelop, fortjeneste: false, fraktSalg: false, moms: false,
@@ -589,6 +717,7 @@ async function lesFil(fil) {
       print = slaaSammen(filer, print);
       print.filament.forEach(f => { if (valg.filvalg[f.id] == null) valg.filvalg[f.id] = valgFor(f); });
     } else {
+      if (!printere.length) { printere = [nyForslagsprinter()]; forsteGang = false; lagreAlt(); }
       print = slaaSammen([del]);
       valg = nyeValg();
       print.filament.forEach(f => valg.filvalg[f.id] = valgFor(f));
@@ -675,7 +804,7 @@ function regn() {
   const filament = fil.reduce((s, f) => s + f.kost, 0);
   const strom = timer * p.watt / 1000 * inn.kwhPris;
   const kt = perTime(p);
-  const slitasje = timer * kt;
+  const slitasje = inn.medSlitasje ? timer * kt : 0;
   const ekstra = valg.ekstra ? valg.ekstraBelop : 0;
   const delsum = filament + strom + slitasje + ekstra;
   const risiko = delsum * p.risiko / 100;
@@ -690,7 +819,7 @@ function regn() {
   const plater = (print.plater || []).map(pl => {
     const t = pl.sekunder / 3600;
     const filKost = pl.filament.reduce((s, x) => s + x.gram * (prisPerKey[x.key] ?? 0) / 1000, 0);
-    return { ...pl, kost: (filKost + t * (p.watt / 1000 * inn.kwhPris + kt)) * (1 + p.risiko / 100) };
+    return { ...pl, kost: (filKost + t * (p.watt / 1000 * inn.kwhPris + (inn.medSlitasje ? kt : 0))) * (1 + p.risiko / 100) };
   });
   return { p, timer, fraktPerKg, fil, filament, strom, kt, slitasje, ekstra, risiko, selvkost, fortjeneste, fraktSalg, moms, salgspris: forMoms + moms, plater };
 }
@@ -709,6 +838,7 @@ function tegn() {
   if (!print) return;
   const r = regn();
   $("resultat").classList.remove("skjult");
+  $("slipp").classList.add("skjult");
   $("velgPrinter").innerHTML = printere.map(p => `<option value="${esc(p.id)}" ${p.id === r.p.id ? "selected" : ""}>${esc(p.navn)}</option>`).join("");
   $("printerMerknad").textContent = valg.autoPrinter && print.slicerPrinter
     ? `Valgt automatisk: fila er slicet for «${print.slicerPrinter}».`
@@ -742,16 +872,25 @@ function tegn() {
     L.push(`<tr><td><span class="prikk" style="background:${esc(f.farge)}"></span>${esc(f.type)}<br><span class="liten">${esc(f.kilde)}</span></td>
       <td>${g1(f.gram)} g × <input type="number" min="0" step="1" value="${f.pris}" data-pris="${f.id}" title="Pris per kg, kan endres"> kr/kg
         <select class="filvalg" data-velg="${f.id}" title="Velg filament">${filamentValgliste(f.valg)}</select>
-        <span class="liten">+ frakt ${kr(r.fraktPerKg)} kr/kg</span></td>
+        <span class="liten">+ frakt ${kr(r.fraktPerKg)} kr/kg</span>
+        ${valg.egenPris[f.id] != null ? `<br><span class="bare">✎ egen pris, gjelder bare denne beregningen</span>
+          <button class="lenkeknapp ikke-utskrift" data-lagrefil="${esc(f.id)}">💾 Lagre som mitt filament</button>` : ""}</td>
       <td class="tall">${kr(f.kost)}</td></tr>`);
   });
   L.push(`<tr class="del"><td>Sum filament</td><td></td><td class="tall">${kr(r.filament)}</td></tr>`);
   L.push(`<tr class="overskrift"><td colspan="3">Printeren (${esc(r.p.navn)})</td></tr>`);
   L.push(`<tr><td>⚡ Strøm</td><td>${g1(r.timer)} t × ${r.p.watt} W × ${kr(inn.kwhPris)} kr/kWh</td><td class="tall">${kr(r.strom)}</td></tr>`);
-  L.push(`<tr><td>🖨️ Slitasje</td><td>${g1(r.timer)} t × ${kr(r.kt)} kr/t</td><td class="tall">${kr(r.slitasje)}</td></tr>`);
+  L.push(`<tr><td><label><input type="checkbox" id="vSlitasje" ${inn.medSlitasje ? "checked" : ""}>🖨️ Slitasje</label></td>
+    <td>${inn.medSlitasje ? `${g1(r.timer)} t × ${kr(r.kt)} kr/t
+      <details class="forklar ikke-utskrift"><summary>Hvorfor koster printeren så mye?</summary>
+      <p>${esc(r.p.navn)} kostet ${kr(r.p.pris)} kr og skal vare i ${r.p.aar} år, pluss ${kr(r.p.vedlikehold)} kr i vedlikehold per år.
+      Fordelt på ${r.p.timerAar} printtimer i året blir det ${kr(r.kt)} kr per time. Printer du mer enn det, blir hver time billigere.
+      ⭐ <b>Printtimer per år</b> under ⚙️ betyr mest. Vil du bare se hva materialet koster, tar du bort krysset. Valget huskes.</p></details>`
+      : '<span class="liten">ikke tatt med (valget huskes)</span>'}</td>
+    <td class="tall">${kr(r.slitasje)}</td></tr>`);
   L.push(`<tr class="overskrift"><td colspan="3">Ekstra deler</td></tr>`);
   L.push(`<tr><td><label><input type="checkbox" id="vEkstra" ${valg.ekstra ? "checked" : ""}>🔩 Ekstra deler</label></td>
-    <td>${valg.ekstra ? `<input type="number" min="0" step="5" id="vEkstraBelop" value="${valg.ekstraBelop}"> kr` : '<span class="liten">skruer, magneter, lim …</span>'}</td>
+    <td>${valg.ekstra ? `<input type="number" min="0" step="5" id="vEkstraBelop" value="${valg.ekstraBelop}"> kr <span class="bare">gjelder bare denne beregningen</span>` : '<span class="liten">skruer, magneter, lim …</span>'}</td>
     <td class="tall">${kr(r.ekstra)}</td></tr>`);
   L.push(`<tr class="overskrift"><td colspan="3">Risiko</td></tr>`);
   L.push(`<tr><td>🎲 Risiko for feilprint</td><td>${r.p.risiko} % av summen over <span class="liten">(satt for ${esc(r.p.navn)})</span></td><td class="tall">${kr(r.risiko)}</td></tr>`);
@@ -792,6 +931,18 @@ function endret() { tegn(); lagreHistorikk(); }
 function koble() {
   const sett = (id, fn) => { const el = $(id); if (el) el.onchange = e => { fn(e.target); endret(); }; };
   sett("vEkstra", el => valg.ekstra = el.checked);
+  sett("vSlitasje", el => { inn.medSlitasje = el.checked; lagreAlt(); });
+  document.querySelectorAll("[data-lagrefil]").forEach(el => el.onclick = () => {
+    const f = print.filament.find(x => String(x.id) === el.dataset.lagrefil);
+    const pris = valg.egenPris[f.id];
+    const m = { id: nyId(), navn: `${kortNavn(f.navn) || f.type} (egen pris)`, type: (f.type || "PLA").toUpperCase(), pris };
+    mineFil.push(m);
+    const v = "mine:" + m.id;
+    valg.filvalg[f.id] = v; delete valg.egenPris[f.id];
+    husk.filament[huskNokkel(f)] = v; husk.filament[huskNokkel(f) + "|" + (f.farge || "")] = v;
+    lagreAlt(); tegnInnstillinger(); endret();
+    $("melding").textContent = `Lagret som «${m.navn}» i Mine filamenter. Navnet kan endres under ⚙️.`;
+  });
   sett("vEkstraBelop", el => valg.ekstraBelop = Number(el.value) || 0);
   sett("vFortjeneste", el => valg.fortjeneste = el.checked);
   sett("vFraktSalg", el => valg.fraktSalg = el.checked);
@@ -808,19 +959,28 @@ $("velgPrinter").onchange = e => { valg.printer = e.target.value; valg.autoPrint
 
 // ---------- Innstillinger ----------
 function tegnInnstillinger() {
-  $("printerListe").innerHTML = printere.map(p => `<tr data-p="${esc(p.id)}">
+  const fk = (p, k) => VIKTIGE.includes(k) && !(p.sjekket || {})[k] ? ' class="forslag" title="Programmets forslag – bør sjekkes"' : "";
+  const tall = (p, k, min, steg) => `<td class="tall"><input type="number" min="${min}" step="${steg}" data-k="${k}" value="${p[k]}"${fk(p, k)}></td>`;
+  $("printerListe").innerHTML = printere.map(p => {
+    const mangler = VIKTIGE.some(k => !(p.sjekket || {})[k]);
+    return `<tr data-p="${esc(p.id)}">
     <td><input type="text" data-k="navn" value="${esc(p.navn)}" placeholder="Navn"></td>
-    <td class="tall"><input type="number" min="0" step="500" data-k="pris" value="${p.pris}"></td>
-    <td class="tall"><input type="number" min="0.5" step="0.5" data-k="aar" value="${p.aar}"></td>
-    <td class="tall"><input type="number" min="0" step="100" data-k="vedlikehold" value="${p.vedlikehold}"></td>
-    <td class="tall"><input type="number" min="1" step="50" data-k="timerAar" value="${p.timerAar}"></td>
-    <td class="tall"><input type="number" min="0" step="10" data-k="watt" value="${p.watt}"></td>
-    <td class="tall"><input type="number" min="0" step="1" data-k="risiko" value="${p.risiko}"></td>
+    ${tall(p, "pris", 0, 500)}${tall(p, "aar", 0.5, 0.5)}${tall(p, "vedlikehold", 0, 100)}${tall(p, "timerAar", 1, 50)}${tall(p, "watt", 0, 10)}${tall(p, "risiko", 0, 1)}
     <td class="tall">${kr(perTime(p))}</td>
-    <td><button class="slett" data-slett-p="${esc(p.id)}" title="Slett printer" ${printere.length < 2 ? "disabled" : ""}>✕</button></td></tr>`).join("");
+    <td style="white-space:nowrap">${mangler ? `<button class="stemmer" data-stemmer="${esc(p.id)}" title="Tallene er sjekket">✓ Stemmer</button>` : ""}
+      <button class="slett" data-slett-p="${esc(p.id)}" title="Slett printer" ${printere.length < 2 ? "disabled" : ""}>✕</button></td></tr>`;
+  }).join("") + (printere.some(p => VIKTIGE.some(k => !(p.sjekket || {})[k]))
+    ? `<tr><td colspan="9" class="gulmerke">🟡 Gule felt er programmets forslag. Endre dem, eller trykk «✓ Stemmer» hvis de passer.</td></tr>` : "");
   document.querySelectorAll("#printerListe input").forEach(el => el.onchange = () => {
     const p = printere.find(x => x.id === el.closest("tr").dataset.p);
-    p[el.dataset.k] = el.dataset.k === "navn" ? (el.value.trim() || "Printer") : (Number(el.value) || 0);
+    const k = el.dataset.k;
+    p[k] = k === "navn" ? (el.value.trim() || "Printer") : (Number(el.value) || 0);
+    if (k !== "navn") { p.sjekket = p.sjekket || {}; p.sjekket[k] = true; }
+    lagreAlt(); tegnInnstillinger(); tegn();
+  });
+  document.querySelectorAll("[data-stemmer]").forEach(el => el.onclick = () => {
+    const p = printere.find(x => x.id === el.dataset.stemmer);
+    p.sjekket = Object.fromEntries(VIKTIGE.map(k => [k, true]));
     lagreAlt(); tegnInnstillinger(); tegn();
   });
   document.querySelectorAll("[data-slett-p]").forEach(el => el.onclick = () => {
@@ -847,15 +1007,124 @@ function tegnInnstillinger() {
     mineFil = mineFil.filter(x => x !== m); lagreAlt(); tegnInnstillinger(); tegn();
   });
 
-  $("felter").innerHTML = FELTER.map(([k, tekst, steg]) => tekst === null
+  const felt = ([k, tekst, steg]) => tekst === null
     ? `<div class="gruppe" style="grid-column:1/-1">${k}</div>`
-    : `<label>${tekst}<input type="number" min="0" step="${steg}" data-inn="${k}" value="${inn[k]}"></label>`).join("");
-  document.querySelectorAll("[data-inn]").forEach(el => el.onchange = () => { inn[el.dataset.inn] = Number(el.value) || 0; lagreAlt(); tegn(); });
+    : `<label>${tekst}${k === "kwhPris" && !inn.sjekket.kwhPris ? ' <span class="gulmerke">🟡 forslag</span>' : ""}<span style="white-space:nowrap">
+        <input type="number" min="0" step="${steg}" data-inn="${k}" value="${inn[k]}"${k === "kwhPris" && !inn.sjekket.kwhPris ? ' class="forslag"' : ""}>
+        ${k === "kwhPris" && !inn.sjekket.kwhPris ? '<button class="stemmer" id="stromStemmer">✓ Stemmer</button>' : ""}</span></label>`;
+  $("felterStrom").innerHTML = FELTER_STROM.map(felt).join("") +
+    `<p class="liten" style="grid-column:1/-1">Strømpris = strøm + nettleie per kWh, med moms. Står på strømregningen.</p>`;
+  $("felterSalg").innerHTML = FELTER_SALG.map(felt).join("");
+  document.querySelectorAll("[data-inn]").forEach(el => el.onchange = () => {
+    inn[el.dataset.inn] = Number(el.value) || 0;
+    if (el.dataset.inn === "kwhPris") inn.sjekket.kwhPris = true;
+    lagreAlt(); tegnInnstillinger(); tegn();
+  });
+  if ($("stromStemmer")) $("stromStemmer").onclick = () => { inn.sjekket.kwhPris = true; lagreAlt(); tegnInnstillinger(); };
   $("prisinfo").innerHTML = `Bambu-prisene ble hentet fra Elefun <b>${esc(hentetTekst())}</b> og oppdateres automatisk omtrent hver 100. dag.`;
 }
-$("nyPrinter").onclick = () => { printere.push({ id: nyId(), ...STANDARD_PRINTER, navn: "Ny printer" }); lagreAlt(); tegnInnstillinger(); tegn(); };
+$("nyPrinter").onclick = () => { printere.push(nyForslagsprinter("Ny printer")); lagreAlt(); tegnInnstillinger(); tegn(); };
 $("nyttFilament").onclick = () => { mineFil.push({ id: nyId(), navn: "Ny spole", type: "PLA", pris: 200 }); lagreAlt(); tegnInnstillinger(); tegn(); };
-$("nullstill").onclick = () => { inn = Object.assign({}, STANDARD); lagreAlt(); tegnInnstillinger(); tegn(); };
+$("nullstill").onclick = () => { const sj = inn.sjekket; inn = Object.assign({}, STANDARD, { sjekket: { ...sj, kwhPris: false } }); lagreAlt(); tegnInnstillinger(); tegn(); };
+
+// ---------- Innstillingsvinduet ----------
+function innstFane(f) {
+  document.querySelectorAll("#innstFaner button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === f));
+  document.querySelectorAll("#innst .ip").forEach(p => p.hidden = p.dataset.p !== f);
+}
+function aapneInnst(f) { tegnInnstillinger(); innstFane(f || "printere"); $("innst").showModal(); }
+$("innstKnapp").onclick = () => aapneInnst();
+$("sjekkKnapp").onclick = () => aapneInnst(printere.some(p => VIKTIGE.some(k => !(p.sjekket || {})[k])) ? "printere" : "strom");
+$("innstLukk").onclick = () => $("innst").close();
+$("innst").addEventListener("click", e => { if (e.target === $("innst")) $("innst").close(); });
+$("innstFaner").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) innstFane(b.dataset.f); });
+
+// Eksport og import av innstillinger
+$("eksport").onclick = () => {
+  const data = { program: "Printkost", versjon: VERSJON, lagret: new Date().toISOString(), inn, printere, mineFilamenter: mineFil, husk };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+  a.download = "printkost-innstillinger.json";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("importMelding").textContent = "Fila «printkost-innstillinger.json» er lagret i nedlastingsmappa.";
+};
+$("importKnapp").onclick = () => $("importFil").click();
+$("importFil").onchange = async () => {
+  const fil = $("importFil").files[0]; $("importFil").value = "";
+  if (!fil) return;
+  try {
+    const d = JSON.parse(await fil.text());
+    if (d.program !== "Printkost" || !Array.isArray(d.printere) || !d.printere.length) throw new Error();
+    printere = d.printere.map(p => ({ ...FORSLAG_PRINTER, ...p, id: p.id || nyId(), sjekket: p.sjekket || Object.fromEntries(VIKTIGE.map(k => [k, true])) }));
+    inn = Object.assign({}, STANDARD, d.inn || {}); inn.sjekket = (d.inn && d.inn.sjekket) || { kwhPris: true };
+    mineFil = Array.isArray(d.mineFilamenter) ? d.mineFilamenter : [];
+    husk = d.husk || { printer: null, filament: {} };
+    lagreAlt(); tegnInnstillinger(); tegn();
+    $("importMelding").textContent = `Hentet ${printere.length} printer(e) og ${mineFil.length} egne filamenter.`;
+  } catch (e) {
+    $("importMelding").textContent = "⚠️ Dette er ikke en innstillingsfil fra Printkost.";
+  }
+};
+
+// ---------- Oppsett første gang ----------
+let vSteg = 1, vFil = [], vFerdig = false;
+function visSteg() {
+  document.querySelectorAll(".vsteg").forEach(d => d.classList.toggle("vis", Number(d.dataset.steg) === vSteg));
+  $("vTilbake").hidden = vSteg === 1;
+  $("vNeste").textContent = vSteg === 3 ? "Ferdig" : "Neste";
+}
+function startVeiviser() {
+  vSteg = 1; vFil = []; vFerdig = false;
+  $("vfType").innerHTML = Object.keys(PRISER ? PRISER.typepris : { PLA: 1 }).map(t => `<option>${esc(t)}</option>`).join("");
+  $("vfListe").innerHTML = "";
+  ["vNavn", "vPris", "vWatt"].forEach(id => $(id).classList.remove("feil"));
+  visSteg(); $("veiviser").showModal();
+}
+function ferdigVeiviser(hopp) {
+  const tall = (id, d) => { const v = Number($(id).value); return $(id).value !== "" && v >= 0 ? v : d; };
+  if (hopp && printere.length) { vFerdig = true; $("veiviser").close(); return; }   // kjørt på nytt og hoppet over: ingen endring
+  const p = nyForslagsprinter(hopp ? "" : $("vNavn").value.trim());
+  if (!hopp) {
+    p.pris = tall("vPris", p.pris); p.watt = tall("vWatt", p.watt);
+    p.aar = tall("vAar", p.aar) || 3; p.vedlikehold = tall("vVedl", p.vedlikehold); p.timerAar = tall("vTimer", p.timerAar) || 500; p.risiko = tall("vRisiko", p.risiko);
+    p.sjekket = { pris: true, watt: true, aar: p.aar !== FORSLAG_PRINTER.aar, timerAar: p.timerAar !== FORSLAG_PRINTER.timerAar };
+    inn.kwhPris = tall("vStrom", 1);
+    inn.sjekket.kwhPris = inn.kwhPris !== STANDARD.kwhPris;
+    mineFil = mineFil.concat(vFil);
+  }
+  if (forsteGang || !printere.length) printere = [p]; else printere.push(p);
+  husk.printer = p.id;
+  forsteGang = false; vFerdig = true;
+  lagreAlt(); tegnInnstillinger(); tegn();
+  $("veiviser").close();
+}
+$("vNeste").onclick = () => {
+  if (vSteg === 1) {
+    const mangler = ["vNavn", "vPris", "vWatt"].filter(id => !$(id).value.trim() || ($(id).type === "number" && !(Number($(id).value) > 0)));
+    ["vNavn", "vPris", "vWatt"].forEach(id => $(id).classList.toggle("feil", mangler.includes(id)));
+    if (mangler.length) { $(mangler[0]).focus(); return; }
+  }
+  if (vSteg < 3) { vSteg++; visSteg(); } else ferdigVeiviser(false);
+};
+$("vTilbake").onclick = () => { vSteg--; visSteg(); };
+$("vHopp").onclick = () => ferdigVeiviser(true);
+$("veiviser").addEventListener("close", () => { if (!vFerdig && !printere.length) ferdigVeiviser(true); });
+$("vfLegg").onclick = () => {
+  const navn = $("vfNavn").value.trim(), pris = Number($("vfPris").value);
+  if (!navn || !(pris > 0)) return;
+  vFil.push({ id: nyId(), navn, type: $("vfType").value, pris });
+  $("vfListe").innerHTML = vFil.map(f => `<li>${esc(f.navn)} (${esc(f.type)}) – ${pris} kr/kg</li>`).join("");
+  $("vfNavn").value = ""; $("vfPris").value = "";
+};
+$("startVeiviser").onclick = () => { $("innst").close(); startVeiviser(); };
+
+// ---------- Ny beregning ----------
+$("nyBeregning").onclick = () => {
+  print = null; valg = nyeValg();
+  $("resultat").classList.add("skjult"); $("slipp").classList.remove("skjult"); $("melding").textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+$("slikFil").onclick = e => { e.stopPropagation(); fane("start"); $("hjelp").showModal(); };
 
 // ---------- Historikk ----------
 function hentHistorikk() { return les("printkost-historikk", []); }
@@ -908,13 +1177,13 @@ function visVersjon() {
 
 // ---------- Hjelpevinduet ----------
 function fane(f) {
-  document.querySelectorAll(".faner button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === f));
-  document.querySelectorAll(".fp").forEach(p => p.hidden = p.dataset.p !== f);
+  document.querySelectorAll("#hjelp .faner button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === f));
+  document.querySelectorAll("#hjelp .fp").forEach(p => p.hidden = p.dataset.p !== f);
 }
 $("hjelpKnapp").onclick = () => $("hjelp").showModal();
 $("hjelpLukk").onclick = () => $("hjelp").close();
 $("hjelp").addEventListener("click", e => { if (e.target === $("hjelp")) $("hjelp").close(); });
-document.querySelector(".faner").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) fane(b.dataset.f); });
+document.querySelector("#hjelp .faner").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) fane(b.dataset.f); });
 
 // ---------- Oppstart ----------
 const slipp = $("slipp"), filvelger = $("fil");
@@ -926,7 +1195,7 @@ slipp.ondragleave = () => slipp.classList.remove("over");
 slipp.ondrop = e => { e.preventDefault(); slipp.classList.remove("over"); if (e.dataTransfer.files[0]) lesFil(e.dataTransfer.files[0]); };
 
 lagreAlt();
-fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); visVersjon(); })
+fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); visVersjon(); visBanner(); if (forsteGang) startVeiviser(); })
   .catch(() => { $("melding").textContent = "⚠️ Fant ikke prislista (priser.json)."; });
 </script>
 </body>
