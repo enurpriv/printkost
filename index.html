@@ -383,7 +383,7 @@
       <li><b>Bare for filamentprintere</b> (FDM). Resinprintere regnes ikke.</li>
     </ul>
     <h4>Hvilken slicer?</h4>
-    <p>Programmet virker best med <b>Bambu Studio</b> og <b>OrcaSlicer</b>, som begge er gratis og kan slice for de fleste printere, også andre merker enn Bambu Lab. Fra PrusaSlicer, SuperSlicer, Cura og andre leses det som står i G-kode-fila, og du får fylle inn det som mangler. Se fanen <b>Slicere</b>.</p>
+    <p>Programmet virker best med <b>Bambu Studio</b> og <b>OrcaSlicer</b>, som begge er gratis og kan slice for de fleste printere, også andre merker enn Bambu Lab. Fra Creality Print, PrusaSlicer, SuperSlicer, Cura og andre leses det som står i G-kode-fila, og du får fylle inn det som mangler. Se fanen <b>Slicere</b>.</p>
     <h4>Slik lager du fila i Bambu Studio eller OrcaSlicer</h4>
     <ol>
       <li>Åpne modellen i Bambu Studio og velg riktig printer og filament.</li>
@@ -422,6 +422,7 @@
       <tbody>
         <tr><td><b>Bambu Studio</b></td><td>.gcode.3mf</td><td>Alt: plater, printtid, gram, type, farge, filamentnavn, printer, bilde og fordeling per del.</td></tr>
         <tr><td><b>OrcaSlicer</b></td><td>.gcode.3mf eller .gcode</td><td>Nesten alt. .gcode.3mf gir det samme som Bambu Studio.</td></tr>
+        <tr><td><b>Creality Print</b></td><td>.gcode</td><td>Printtid, gram, type, farge, filamentnavn, printer og bilde. Én plate per fil.</td></tr>
         <tr><td><b>PrusaSlicer, SuperSlicer</b></td><td>.gcode</td><td>Printtid, gram, type, farge, filamentnavn, printer og bilde. Én plate per fil.</td></tr>
         <tr><td><b>Cura</b></td><td>.gcode</td><td>Printtid og meter filament. Gram regnes ut fra meter og vanlig tetthet (anslag). Type og farge står sjelden i fila, så du velger filament selv.</td></tr>
         <tr><td>Andre</td><td>.gcode</td><td>Det som står i fila. Det som mangler, fyller du inn.</td></tr>
@@ -742,13 +743,13 @@ function sekunderFra(t) {          // «1d 2h 3m 4s» eller «2:03:04»
 async function lesGkodeFil(g, filnavn) {
   if (!/^\s*[GMT;]/m.test(g.slice(0, 5000))) throw new Error(`«${filnavn}» ser ikke ut som en slicet fil. Bruk G-kode (.gcode) eller .gcode.3mf.`);
   // Innstillingene står som kommentarer, i toppen eller bunnen av fila
-  const hode = g.slice(0, 60000), hale = g.slice(-120000), tekst = hode + "\n" + hale;
+  const hode = g.slice(0, 150000), hale = g.slice(-120000), tekst = hode + "\n" + hale;
   const verdi = navn => { const m = tekst.match(new RegExp("^;\\s*" + navn + "\\s*[:=]\\s*(.*)$", "mi")); return m ? m[1].trim() : null; };
   const liste = navn => { const v = verdi(navn); return v == null ? [] : v.split(/\s*[;,]\s*/).map(x => x.replace(/^"|"$/g, "").trim()); };
   const tall = navn => liste(navn).map(Number);
   const slicer = /PrusaSlicer/i.test(hode) ? "PrusaSlicer" : /SuperSlicer/i.test(hode) ? "SuperSlicer" : /OrcaSlicer/i.test(hode) ? "OrcaSlicer"
-    : /BambuStudio|Bambu Studio/i.test(hode) ? "Bambu Studio" : /Cura/i.test(hode) ? "Cura" : /Simplify3D/i.test(hode) ? "Simplify3D"
-    : /ideaMaker/i.test(hode) ? "ideaMaker" : /Creality/i.test(hode) ? "Creality Print" : "ukjent slicer";
+    : /BambuStudio|Bambu Studio/i.test(hode) ? "Bambu Studio" : /Creality.?Print/i.test(hode) ? "Creality Print" : /Cura/i.test(hode) ? "Cura" : /Simplify3D/i.test(hode) ? "Simplify3D"
+    : /ideaMaker/i.test(hode) ? "ideaMaker" : "ukjent slicer";
 
   // Tid
   let sek = 0;
@@ -789,9 +790,10 @@ async function lesGkodeFil(g, filnavn) {
   del.tetthet = del.filament.map(f => tetthetFor(f.type));
   // Bilde: det største PNG- eller JPG-bildet i kommentarene
   let best = null;
-  for (const m of hode.matchAll(/; thumbnail(?:_(PNG|JPG))? begin (\d+)x(\d+)[^\n]*\n([\s\S]*?); thumbnail(?:_(?:PNG|JPG))? end/g)) {
+  // PrusaSlicer/Orca: «; thumbnail begin 300x300», Creality Print: «; png begin 300*300»
+  for (const m of hode.matchAll(/; (thumbnail(?:_PNG|_JPG)?|png|jpg) begin (\d+)[x*](\d+)[^\n]*\n([\s\S]*?); (?:thumbnail(?:_PNG|_JPG)?|png|jpg) end/g)) {
     const areal = m[2] * m[3];
-    if (!best || areal > best.areal) best = { areal, type: m[1] === "JPG" ? "jpeg" : "png", data: m[4].replace(/[;\s]/g, "") };
+    if (!best || areal > best.areal) best = { areal, type: /jpg/i.test(m[1]) ? "jpeg" : "png", data: m[4].replace(/[;\s]/g, "") };
   }
   if (best) { del.bilde = `data:image/${best.type};base64,${best.data}`; }
   // Fordeling etter formål og del
@@ -907,7 +909,7 @@ function fordel(gkode, nytt, eneste) {
         formal = /prime.?tower|wipe/i.test(f) ? "Rensetårn" : /support/i.test(f) ? "Støtte" : "Modell";
       } else if (l.startsWith("; start printing object")) objekt = l.split(":").pop().trim();
       else if (l.startsWith("; printing object ")) {          // PrusaSlicer
-        const navn = l.slice(18).replace(/\s+id:\d+.*$/, "").trim(); objekt = navn; nytt.objekter[navn] = navn;
+        const navn = l.slice(18).replace(/\s+id:\d+.*$/, "").trim(); objekt = navn; nytt.objekter[navn] = navn.replace(/\.(stl|3mf|obj|step)$/i, "");
       } else if (l.startsWith(";MESH:")) {                     // Cura
         const navn = l.slice(6).trim(); objekt = navn === "NONMESH" ? null : navn; if (objekt) nytt.objekter[navn] = navn.replace(/\.(stl|3mf|obj)$/i, "");
       } else if (l.startsWith("; stop printing object")) objekt = null;
@@ -923,6 +925,9 @@ function fordel(gkode, nytt, eneste) {
     const del = f === "Rensetårn" ? "Rensetårn (felles)" : (nytt.objekter[oid] || (oid ? "Del " + oid : "Felles"));
     nytt.deler[del] = (nytt.deler[del] || 0) + gram;
   }
+  // Tilbaketrekk utenfor delene kan gi små minustall: de tas bort
+  for (const k in nytt.deler) if (nytt.deler[k] < 0.05) delete nytt.deler[k];
+  for (const k in nytt.formal) if (nytt.formal[k] < 0) nytt.formal[k] = 0;
 }
 
 function forminsk(dataUrl, str = 96) {
