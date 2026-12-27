@@ -38,7 +38,8 @@ def som_tekstlinjer(side):
     """Gjør nettsiden om til en liste med tekstbiter, i samme rekkefølge som på siden."""
     side = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", side)
     biter = re.split(r"<[^>]+>", side)
-    return [re.sub(r"\s+", " ", html.unescape(b)).strip() for b in biter if b.strip()]
+    linjer = [re.sub(r"\s+", " ", html.unescape(b).replace("\u200b", "").replace("\xad", "")).strip() for b in biter]
+    return [l for l in linjer if l]
 
 
 def kroner(tekst):
@@ -108,6 +109,29 @@ def les_elefun(url):
 def les_polyalkemi(url):
     """Kategorisidene viser ikke pris, så vi samler Bambu Lab-produktene og leser hver produktside."""
     lenker = set()
+    for kart in ["https://polyalkemi.no/sitemap.xml", "https://polyalkemi.no/sitemap_index.xml"]:
+        try:
+            xml = hent_side(kart)
+        except Exception as e:
+            notat("polyalkemi", f"{kart}: {e}")
+            continue
+        under = re.findall(r"<loc>([^<]+)</loc>", xml)
+        notat("polyalkemi", f"{kart}: {len(under)} adresser, eks: {under[:5]}")
+        for u in under:
+            if u.endswith(".xml"):
+                try:
+                    under2 = re.findall(r"<loc>([^<]+)</loc>", hent_side(u))
+                except Exception:
+                    continue
+                notat("polyalkemi", f"{u}: {len(under2)} adresser")
+                under = under + under2
+        for u in under:
+            m = re.match(r"https://polyalkemi\.no(/bambu-lab/[^/]+/bambu-lab-(?:pla|petg|abs|asa|pc|pa|pet|tpu|ppa|pps|pva|support)[^/]*)$", u)
+            if m:
+                lenker.add(m.group(1))
+        if lenker:
+            break
+    notat("polyalkemi", f"fra kart: {len(lenker)} lenker")
     for kat in ["pla", "petg", "abs", "asa", "tpu", "pc", "nylon", "pa", "fiberforsterket", "stottemateriale", ""]:
         for side_nr in (1, 2, 3):
             adr = url + ("/" + kat if kat else "") + (f"?page={side_nr}" if side_nr > 1 else "")
@@ -124,7 +148,7 @@ def les_polyalkemi(url):
                 break
             lenker |= nye
     funn = collections.defaultdict(list)
-    for lenke in sorted(lenker)[:150]:
+    for lenke in sorted(lenker)[:250]:
         if re.search(r"(?i)refill|splfree", lenke):
             continue
         try:
@@ -164,15 +188,15 @@ def les_3djake(url):
         except Exception:
             continue
         linjer = som_tekstlinjer(side)
-        bl = [i for i, l in enumerate(linjer) if l.lower().startswith("bambu lab")]
-        notat("3djake", f"{adr}: {len(bl)} Bambu-linjer; eks: {[' | '.join(linjer[i:i + 6]) for i in bl[3:6]]}")
+        # Merket står på egen linje: «Bambu Lab» | «PLA Basic Black, Spole (1.000 g)» | … | «kr 229»
+        linjer = [("Bambu Lab " + linjer[i + 1]) if l == "Bambu Lab" and i + 1 < len(linjer) else l for i, l in enumerate(linjer)]
         for i, linje in enumerate(linjer):
             if not linje.lower().startswith("bambu lab") or not re.search(r"1[.\s ]?000\s?g|1\s?kg", linje):
                 continue
             t = type_fra_navn(linje)
             if not t:
                 continue
-            for neste in linjer[i + 1:i + 8]:
+            for neste in linjer[i + 2:i + 10]:
                 if neste.lower().startswith("bambu lab"):
                     break
                 p = kroner(neste)
