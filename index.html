@@ -32,7 +32,16 @@
   .sjekkbanner input { width: 70px; }
   .sjekkbanner .ok { color: #8fd9a8; }
   .paa { color: var(--gronn); font-size: 12px; font-weight: 700; }
-  #felterSalg { grid-template-columns: 1fr; max-width: 620px; }
+  #felterSalg { display: grid; grid-template-columns: max-content 110px max-content; gap: 10px 22px; align-items: center; max-width: 560px; }
+  #felterSalg input[type=number] { width: 100%; }
+  #felterSalg label { justify-content: flex-start; gap: 8px; }
+  #printerListe td { vertical-align: top; }
+  #printerListe .liten { margin-top: 3px; }
+  #innst .liste input[type=number] { width: 66px; }
+  #innst .liste input[data-k="pris"] { width: 84px; }
+  #innst .liste input[data-k="kjopt"] { width: 76px; }
+  #printerListe input[type=text] { min-width: 90px; width: 120px; }
+  #printerListe td:nth-last-child(2) { padding-top: 14px; }
   input.forslag, select.forslag { border-color: #e0b400 !important; background: #2a2618 !important; }
   .gulmerke { color: #f3dfa0; font-size: 13px; white-space: nowrap; }
   .bare { color: var(--gul); font-size: 12px; }
@@ -286,7 +295,7 @@
   <div class="fp ip" data-p="printere">
     <p class="liten">Legg inn printerne dine med navnet du vil. Slitasjen regnes som (innkjøp ÷ levetid + vedlikehold per år) ÷ printtimer per år. ⭐ <b>Printtimer per år</b> betyr mest for slitasjen.</p>
     <div class="liste"><table>
-      <thead><tr><th>Navn</th><th class="tall">Innkjøp kr</th><th class="tall">Levetid år</th><th class="tall">Vedlikehold kr/år</th>
+      <thead><tr><th>Navn</th><th class="tall">Innkjøp kr</th><th class="tall" title="Valgfritt. Tomt = året printeren ble lagt inn">Kjøpt år</th><th class="tall">Levetid år</th><th class="tall">Vedlikehold kr/år</th>
         <th class="tall" title="Betyr mest for slitasjen">Timer/år ⭐</th><th class="tall">Watt</th><th class="tall">Risiko %</th><th class="tall">Kr/time</th><th></th></tr></thead>
       <tbody id="printerListe"></tbody>
     </table></div>
@@ -330,7 +339,9 @@
         <label for="vPris">Hva kostet den? (kr)</label><input type="number" id="vPris" min="0" step="500" placeholder="f.eks. 8000">
         <label for="vWatt">Strømforbruk mens den printer (watt)</label><input type="number" id="vWatt" min="0" step="10" placeholder="f.eks. 150–350">
         <span class="liten hint">Står ofte i printerens tekniske data. Usikker? 200 W er et vanlig snitt.</span>
-        <label for="vAar">Hvor mange år skal den vare? 🟡</label><input type="number" id="vAar" min="0.5" step="0.5" value="3">
+        <label for="vKjopt">Hvilket år kjøpte du den? (valgfritt)</label><input type="number" id="vKjopt" min="1990" step="1" placeholder="f.eks. 2025">
+        <span class="liten hint">Tomt = regnes fra i dag. Når levetiden er over, er printeren nedbetalt, og da koster den bare vedlikehold.</span>
+        <label for="vAar">Hvor mange år skal den vare totalt? 🟡</label><input type="number" id="vAar" min="0.5" step="0.5" value="3">
         <label for="vVedl">Vedlikehold per år (kr) 🟡</label><input type="number" id="vVedl" min="0" step="100" value="500">
         <span class="liten hint">Dyser, plater, smøring og reparasjoner.</span>
         <label for="vTimer">Printtimer per år ⭐ 🟡</label><input type="number" id="vTimer" min="1" step="50" value="500">
@@ -450,7 +461,8 @@
     <p>Under ⚙️ → Printere legger du inn hver printer du har, med navnet du selv vil bruke (f.eks. «P1S» eller «Gamle Ender»). For hver printer fyller du inn:</p>
     <ul>
       <li><b>Innkjøp</b>: hva printeren kostet. Er den gammel og «nedbetalt», kan du skrive 0.</li>
-      <li><b>Levetid</b>: hvor mange år du regner med å bruke den.</li>
+      <li><b>Kjøpt år</b> (valgfritt): året du kjøpte printeren. Står det tomt, regnes tiden fra dagen du la den inn.</li>
+      <li><b>Levetid</b>: hvor mange år du regner med å bruke den totalt. Under tallet står det hvor mange år som er igjen. Når levetiden er over, står det «✓ nedbetalt», og da regnes bare vedlikeholdet med i slitasjen.</li>
       <li><b>Vedlikehold</b>: anslag per år for dyser, plater, smøring og reparasjoner.</li>
       <li><b>Timer/år</b>: hvor mange timer den printer i året. Dette tallet betyr mest for slitasjen. Sjekk total printtid i printerens app etter noen måneder og juster.</li>
       <li><b>Watt</b>: snittforbruk mens den printer, vanligvis 150–350 W. Står ofte i printerens tekniske data.</li>
@@ -518,12 +530,12 @@
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.5</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.6</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.5";   // økes ved hver endring som legges ut
+const VERSJON = "2.6";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
@@ -550,7 +562,7 @@ inn.sjekket = lagret.sjekket || (harGamle ? { kwhPris: true } : {});   // tidlig
 let printere = les("printkost-printere", null);
 let forsteGang = false;
 if (printere && printere.length) {
-  printere.forEach(p => { if (!p.sjekket) p.sjekket = Object.fromEntries(VIKTIGE.map(k => [k, true])); });
+  printere.forEach(p => { if (!p.sjekket) p.sjekket = Object.fromEntries(VIKTIGE.map(k => [k, true])); if (!p.lagtInn) p.lagtInn = new Date().toISOString(); });
 } else if (lagret.printerPris != null) {   // tall fra versjon 1
   printere = [{ id: nyId(), navn: "Min printer", pris: lagret.printerPris, aar: lagret.aar ?? 3, vedlikehold: lagret.vedlikehold ?? 500,
     timerAar: lagret.timerAar ?? 500, watt: lagret.watt ?? 200, risiko: lagret.risiko ?? 10, sjekket: Object.fromEntries(VIKTIGE.map(k => [k, true])) }];
@@ -558,7 +570,7 @@ if (printere && printere.length) {
   printere = [];
   forsteGang = true;
 }
-const nyForslagsprinter = navn => ({ id: nyId(), ...FORSLAG_PRINTER, navn: navn || FORSLAG_PRINTER.navn, sjekket: {} });
+const nyForslagsprinter = navn => ({ id: nyId(), ...FORSLAG_PRINTER, navn: navn || FORSLAG_PRINTER.navn, sjekket: {}, kjopt: null, lagtInn: new Date().toISOString() });
 let mineFil = les("printkost-filamenter", []);
 let husk = les("printkost-husk", { printer: null, filament: {} });
 function lagreAlt() {
@@ -582,7 +594,14 @@ const g1 = v => v.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const tid = sek => { const t = Math.floor(sek / 3600), m = Math.round((sek % 3600) / 60); return (t ? t + " t " : "") + m + " min"; };
 const $ = id => document.getElementById(id);
-const perTime = p => p.timerAar > 0 ? (p.pris / Math.max(p.aar, 0.1) + p.vedlikehold) / p.timerAar : 0;
+// Hvor lenge printeren er brukt: fra kjøpsåret (hele år) eller fra dagen den ble lagt inn
+const IDAG = new Date();
+const bruktAar = p => p.kjopt ? Math.max(0, IDAG.getFullYear() - Number(p.kjopt))
+  : p.lagtInn ? Math.max(0, (IDAG - new Date(p.lagtInn)) / (365.25 * 864e5)) : 0;
+const igjenAar = p => Math.max(0, p.aar - bruktAar(p));
+const nedbetalt = p => p.aar > 0 && bruktAar(p) >= p.aar;
+// Når levetiden er over, er printeren nedbetalt: da gjenstår bare vedlikeholdet
+const perTime = p => p.timerAar > 0 ? ((nedbetalt(p) ? 0 : p.pris / Math.max(p.aar, 0.1)) + p.vedlikehold) / p.timerAar : 0;
 
 // ---------- Les .3mf (en zip-fil) uten eksterne hjelpemidler ----------
 async function lesZip(buf) {
@@ -1032,7 +1051,8 @@ function tegn() {
   L.push(`<tr><td><label><input type="checkbox" id="vSlitasje" ${inn.medSlitasje ? "checked" : ""}>🖨️ Slitasje</label></td>
     <td>${inn.medSlitasje ? `${g1(r.timer)} t × ${kr(r.kt)} kr/t
       <details class="forklar ikke-utskrift"><summary>Hvorfor koster printeren så mye?</summary>
-      <p>${esc(r.p.navn)} kostet ${kr(r.p.pris)} kr og skal vare i ${r.p.aar} år, pluss ${kr(r.p.vedlikehold)} kr i vedlikehold per år.
+      <p>${nedbetalt(r.p) ? `${esc(r.p.navn)} er ✓ nedbetalt (levetiden på ${r.p.aar} år er over), så bare vedlikeholdet på ${kr(r.p.vedlikehold)} kr per år regnes med.`
+        : `${esc(r.p.navn)} kostet ${kr(r.p.pris)} kr og skal vare i ${r.p.aar} år (igjen: ${g1(Math.round(igjenAar(r.p) * 10) / 10)} år), pluss ${kr(r.p.vedlikehold)} kr i vedlikehold per år.`}
       Fordelt på ${r.p.timerAar} printtimer i året blir det ${kr(r.kt)} kr per time. Printer du mer enn det, blir hver time billigere.
       ⭐ <b>Printtimer per år</b> under ⚙️ betyr mest. Vil du bare se hva materialet koster, tar du bort krysset. Valget huskes.</p></details>`
       : '<span class="liten">ikke tatt med (valget huskes)</span>'}</td>
@@ -1150,17 +1170,22 @@ function tegnInnstillinger() {
     const mangler = VIKTIGE.some(k => !(p.sjekket || {})[k]);
     return `<tr data-p="${esc(p.id)}">
     <td><input type="text" data-k="navn" value="${esc(p.navn)}" placeholder="Navn"></td>
-    ${tall(p, "pris", 0, 500)}${tall(p, "aar", 0.5, 0.5)}${tall(p, "vedlikehold", 0, 100)}${tall(p, "timerAar", 1, 50)}${tall(p, "watt", 0, 10)}${tall(p, "risiko", 0, 1)}
+    ${tall(p, "pris", 0, 500)}
+    <td class="tall"><input type="number" min="1990" max="${IDAG.getFullYear()}" step="1" data-k="kjopt" value="${p.kjopt || ""}"
+      placeholder="${p.lagtInn ? new Date(p.lagtInn).getFullYear() : IDAG.getFullYear()}" title="Valgfritt. Tomt = regnes fra dagen printeren ble lagt inn"></td>
+    <td class="tall"><input type="number" min="0.5" step="0.5" data-k="aar" value="${p.aar}"${fk(p, "aar")}>
+      <div class="liten" style="white-space:nowrap">${nedbetalt(p) ? '<span class="paa">✓ nedbetalt</span>' : "igjen: " + g1(Math.round(igjenAar(p) * 10) / 10) + " år"}</div></td>
+    ${tall(p, "vedlikehold", 0, 100)}${tall(p, "timerAar", 1, 50)}${tall(p, "watt", 0, 10)}${tall(p, "risiko", 0, 1)}
     <td class="tall">${kr(perTime(p))}</td>
-    <td style="white-space:nowrap">${mangler ? `<button class="stemmer" data-stemmer="${esc(p.id)}" title="Tallene er sjekket">✓ Stemmer</button>` : ""}
-      <button class="slett" data-slett-p="${esc(p.id)}" title="Slett printer" ${printere.length < 2 ? "disabled" : ""}>✕</button></td></tr>`;
+    <td style="white-space:nowrap"><button class="slett" data-slett-p="${esc(p.id)}" title="Slett printer" ${printere.length < 2 ? "disabled" : ""}>✕</button></td></tr>`;
   }).join("") + (printere.some(p => VIKTIGE.some(k => !(p.sjekket || {})[k]))
-    ? `<tr><td colspan="9" class="gulmerke">🟡 Gule felt er programmets forslag. Endre dem, eller trykk «✓ Stemmer» hvis de passer.</td></tr>` : "");
+    ? `<tr><td colspan="10" class="gulmerke">🟡 Gule felt er programmets forslag. Endre dem, eller trykk «✓ Stemmer» hvis de passer.
+      ${printere.filter(p => VIKTIGE.some(k => !(p.sjekket || {})[k])).map(p => `<button class="stemmer" data-stemmer="${esc(p.id)}" title="Tallene er sjekket">✓ Stemmer for ${esc(p.navn)}</button>`).join(" ")}</td></tr>` : "");
   document.querySelectorAll("#printerListe input").forEach(el => el.onchange = () => {
     const p = printere.find(x => x.id === el.closest("tr").dataset.p);
     const k = el.dataset.k;
-    p[k] = k === "navn" ? (el.value.trim() || "Printer") : (Number(el.value) || 0);
-    if (k !== "navn") { p.sjekket = p.sjekket || {}; p.sjekket[k] = true; }
+    p[k] = k === "navn" ? (el.value.trim() || "Printer") : k === "kjopt" ? (Number(el.value) > 1900 ? Math.round(Number(el.value)) : null) : (Number(el.value) || 0);
+    if (k !== "navn" && k !== "kjopt") { p.sjekket = p.sjekket || {}; p.sjekket[k] = true; }
     lagreAlt(); tegnInnstillinger(); tegn();
   });
   document.querySelectorAll("[data-stemmer]").forEach(el => el.onclick = () => {
@@ -1200,8 +1225,9 @@ function tegnInnstillinger() {
   $("felterStrom").innerHTML = FELTER_STROM.map(felt).join("") +
     `<p class="liten" style="grid-column:1/-1">Strømpris = strøm + nettleie per kWh, med moms. Står på strømregningen.</p>`;
   const STD = { fortjeneste: "salgFortjeneste", fraktSalg: "salgFrakt", moms: "salgMoms" };
-  $("felterSalg").innerHTML = FELTER_SALG.map(f => felt(f).replace("</label>", "") +
-    `<span style="white-space:nowrap"><input type="checkbox" data-salgstd="${STD[f[0]]}" ${inn[STD[f[0]]] ? "checked" : ""}> Ta med${inn[STD[f[0]]] ? ' <span class="paa">✓ på</span>' : ""}</span></label>`).join("");
+  $("felterSalg").innerHTML = FELTER_SALG.map(([k, tekst, steg]) => `<span>${tekst}</span>
+    <input type="number" min="0" step="${steg}" data-inn="${k}" value="${inn[k]}">
+    <label style="white-space:nowrap"><input type="checkbox" data-salgstd="${STD[k]}" ${inn[STD[k]] ? "checked" : ""}> Ta med${inn[STD[k]] ? ' <span class="paa">✓ på</span>' : ""}</label>`).join("");
   document.querySelectorAll("[data-salgstd]").forEach(el => el.onchange = () => {
     const k = el.dataset.salgstd; inn[k] = el.checked;
     const v = { salgFortjeneste: "fortjeneste", salgFrakt: "fraktSalg", salgMoms: "moms" }[k]; valg[v] = el.checked;
@@ -1247,7 +1273,7 @@ $("importFil").onchange = async () => {
   try {
     const d = JSON.parse(await fil.text());
     if (d.program !== "Printkost" || !Array.isArray(d.printere) || !d.printere.length) throw new Error();
-    printere = d.printere.map(p => ({ ...FORSLAG_PRINTER, ...p, id: p.id || nyId(), sjekket: p.sjekket || Object.fromEntries(VIKTIGE.map(k => [k, true])) }));
+    printere = d.printere.map(p => ({ ...FORSLAG_PRINTER, lagtInn: new Date().toISOString(), ...p, id: p.id || nyId(), sjekket: p.sjekket || Object.fromEntries(VIKTIGE.map(k => [k, true])) }));
     inn = Object.assign({}, STANDARD, d.inn || {}); inn.sjekket = (d.inn && d.inn.sjekket) || { kwhPris: true };
     mineFil = Array.isArray(d.mineFilamenter) ? d.mineFilamenter : [];
     husk = d.husk || { printer: null, filament: {} };
@@ -1279,6 +1305,7 @@ function ferdigVeiviser(hopp) {
   if (!hopp) {
     p.pris = tall("vPris", p.pris); p.watt = tall("vWatt", p.watt);
     p.aar = tall("vAar", p.aar) || 3; p.vedlikehold = tall("vVedl", p.vedlikehold); p.timerAar = tall("vTimer", p.timerAar) || 500; p.risiko = tall("vRisiko", p.risiko);
+    const kj = Number($("vKjopt").value); p.kjopt = kj > 1900 && kj <= IDAG.getFullYear() ? Math.round(kj) : null;
     p.sjekket = { pris: true, watt: true, aar: p.aar !== FORSLAG_PRINTER.aar, timerAar: p.timerAar !== FORSLAG_PRINTER.timerAar };
     inn.kwhPris = tall("vStrom", 1);
     inn.sjekket.kwhPris = inn.kwhPris !== STANDARD.kwhPris;

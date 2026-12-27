@@ -53,7 +53,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.5** (27. desember 2026): andre slicere (OrcaSlicer, Creality Print, PrusaSlicer/SuperSlicer, Cura m.fl.) med visning av hva som ble funnet og mangler, hjelpefane «Slicere», og salgsvalgene huskes («Ta med» i ⚙️ → Salg, av for nye brukere).
+**Versjon 2.6** (27. desember 2026): «Kjøpt år» per printer (valgfritt, tomt = fra dagen den ble lagt inn), «igjen: X år» ved levetiden, og automatisk «✓ nedbetalt» når levetiden er over (da regnes bare vedlikehold). Ryddigere Salg-fane.
+Versjon 2.5: andre slicere (OrcaSlicer, Creality Print, PrusaSlicer/SuperSlicer, Cura m.fl.) med visning av hva som ble funnet og mangler, hjelpefane «Slicere», og salgsvalgene huskes («Ta med» i ⚙️ → Salg, av for nye brukere).
 Versjon 2.4: det du skriver i oppsettet første gang blir ikke lenger borte hvis du trykker Esc.
 Versjon 2.3: «enkel for alle» – oppsett første gang, ⚙️-innstillinger i eget vindu, Ny beregning, 🟡-merking av forslag, slitasje kan tas bort, «Slik får du fila», eksport/import av innstillinger, PC/Norge-merking.
 Versjon 2.2: «Skriv ut / lagre som PDF» også øverst, ved printervalget.
