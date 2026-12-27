@@ -60,7 +60,7 @@
     "PPA": 995,
     "PET-CF": 1299
   },
-  "hentetKl": "13:21",
+  "hentetKl": "13:24",
   "antallButikker": {
     "ABS": 3,
     "ABS-GF": 2,
@@ -179,46 +179,5 @@
         "PC FR": 685
       }
     }
-  },
-  "feilsok": {
-    "polyalkemi": [
-      "https://polyalkemi.no/sitemap.xml: 1 adresser, eks: ['https://polyalkemi.no/sitemap-default.xml']",
-      "https://polyalkemi.no/sitemap-default.xml: 3145 adresser",
-      "fra kart: 21 lenker",
-      "https://polyalkemi.no/filament/pla: 289749 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/petg: 232672 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/abs: 228614 tegn, 21 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/asa: 225906 tegn, 6 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/tpu: 304536 tegn, 10 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/pc: 207288 tegn, 7 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/nylon: 304536 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/pa: 304536 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/fiberforsterket: 130025 tegn, 1 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament/stottemateriale: 304536 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "https://polyalkemi.no/filament: 229419 tegn, 0 nye; sidelenker: ['/kundesenter/minside']; produktlenker eks: []; antall-tekst: []",
-      "UKJENT: Bambu Lab X2D Combo  - Polyalkemi AS",
-      "UKJENT: Bambu Lab PLA CMYK Lithophane Bundle Cyan, Magenta, Yellow, White  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Power Switch Assembly A1  - Polyalkemi AS",
-      "UKJENT: Bambu Lab PTFE Tube Connector - P2S/X2D  - Polyalkemi AS",
-      "UKJENT: Bambu Lab TPU High-Flow Kit H2D / H2D Pro  - Polyalkemi AS",
-      "UKJENT: Bambu Lab TPU Feed Assist Module  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Extruder Unit for H2S  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Part Cooling Fan - A1/A1 Mini  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Part Cooling Fan Air Duct H2D / H2C  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Part Cooling Fan H2D / H2C  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Part Cooling Fan For H2S  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Inner Lining H2S, H2D, H2C  - Polyalkemi AS",
-      "UKJENT: Bambu Lab PAHT-CF Black (500g)  - Polyalkemi AS",
-      "UKJENT: Bambu Lab H2C AMS Combo  - Polyalkemi AS",
-      "UKJENT: Bambu Lab P3C AMS Combo  - Polyalkemi AS",
-      "UKJENT: Bambu Lab H3C  - Polyalkemi AS",
-      "UKJENT: Bambu Lab AMS HT Driven Support Shaft  - Polyalkemi AS",
-      "UKJENT: Bambu Lab AMS 3P Rear Panel  - Polyalkemi AS",
-      "UKJENT: Bambu Lab AMS 3P RFID Reader Hollow - Long Cord  - Polyalkemi AS",
-      "UKJENT: Bambu Lab Support Modul For Rotary Module  - Polyalkemi AS"
-    ],
-    "3djake": [
-      "forside 143272 tegn, lenker: ['/bambu-lab/bambu-basic-reusable-spool', '/bambu-lab/bambu-lab-3d-skanner', '/bambu-lab/bambu-lab-3d-skrivere-og-mer', '/bambu-lab"
-    ]
   }
 }
