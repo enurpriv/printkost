@@ -278,7 +278,7 @@
     <p class="liten" id="ingenHistorikk">Ingen ennå. Beregningene lagres i nettleseren på denne maskinen.</p>
   </div>
 
-  <footer>Bambu-filamentpriser: Bambu Lab hos Elefun, 1 kg med spole, oppdateres automatisk. <span id="versjonLinje"></span></footer>
+  <footer>Bambu-filamentpriser: snitt (median) fra norske nettbutikker, 1 kg med spole, oppdateres hver måned. <span id="versjonLinje"></span></footer>
 </div>
 
 <!-- Innstillinger -->
@@ -474,8 +474,8 @@
     <h4>Mine filamenter</h4>
     <p>Under ⚙️ → Mine filamenter legger du inn egne spoler: navn (f.eks. «eSun PLA+ svart»), type og hva du betalte per kg. Har spolen en annen vekt enn 1 kg, regner du om: pris ÷ vekt i kg.</p>
     <h4>Velge filament på hver linje</h4>
-    <p>Hver farge i printen har sin egen linje. I valglista står <b>Mine filamenter</b> øverst og <b>Bambu Lab hos Elefun</b> under. Programmet foreslår Bambu-prisen for samme type, og husker hva du valgte sist for hver type. Du kan også skrive en pris direkte i prisfeltet; den gjelder bare denne beregningen, med mindre du trykker «💾 Lagre som mitt filament».</p>
-    <p>Bambu-prisene hentes automatisk fra Elefun og oppdateres omtrent hver 100. dag. Datoen står under ⚙️ → Mine filamenter og nederst i dette vinduet.</p>
+    <p>Hver farge i printen har sin egen linje. I valglista står <b>Mine filamenter</b> øverst og <b>Bambu Lab, norsk snittpris</b> under. Programmet foreslår Bambu-prisen for samme type, og husker hva du valgte sist for hver type. Du kan også skrive en pris direkte i prisfeltet; den gjelder bare denne beregningen, med mindre du trykker «💾 Lagre som mitt filament».</p>
+    <p>Bambu-prisene hentes automatisk hver måned fra flere norske nettbutikker (Elefun, Polyalkemi og 3DJake). For hver type brukes <b>medianen</b>, altså prisen i midten, av butikkene som har typen, for 1 kg med spole. Da blir ikke én butikks tilbud eller høye pris avgjørende. Under ⚙️ → Mine filamenter ser du hvilke butikker som ble lest sist, og når. Betalte du noe annet, legger du inn egen pris.</p>
     <h4>Flytte til en annen PC</h4>
     <p>Under ⚙️ → Lagre og hente kan du lagre innstillingene (printere, egne filamenter og priser) i en fil, og hente fila inn i Printkost på en annen PC eller i en annen nettleser.</p>
   </div>
@@ -530,12 +530,12 @@
       <li>Samme filament (samme type, navn og farge) i flere filer blir slått sammen til én linje.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.6</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.7</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.6";   // økes ved hver endring som legges ut
+const VERSJON = "2.7";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
@@ -998,7 +998,7 @@ function filamentValgliste(valgt) {
   const type = valgt && valgt.startsWith("type:") ? `<option value="${esc(valgt)}" selected>${esc(navnFor(valgt))} – ${prisFor(valgt)} kr</option>` : "";
   return `${valgt ? "" : '<option value="" selected>velg filament …</option>'}${type}` +
     (mine ? `<optgroup label="Mine filamenter">${mine}</optgroup>` : "") +
-    `<optgroup label="Bambu Lab hos Elefun">${bambu}</optgroup>`;
+    `<optgroup label="Bambu Lab, norsk snittpris">${bambu}</optgroup>`;
 }
 
 function tegn() {
@@ -1239,7 +1239,11 @@ function tegnInnstillinger() {
     lagreAlt(); tegnInnstillinger(); tegn();
   });
   if ($("stromStemmer")) $("stromStemmer").onclick = () => { inn.sjekket.kwhPris = true; lagreAlt(); tegnInnstillinger(); };
-  $("prisinfo").innerHTML = `Bambu-prisene ble hentet fra Elefun <b>${esc(hentetTekst())}</b> og oppdateres automatisk omtrent hver 100. dag.`;
+  const bt = PRISER && PRISER.butikker ? Object.values(PRISER.butikker) : null;
+  $("prisinfo").innerHTML = bt
+    ? `Bambu-prisene er medianen fra ${bt.filter(b => !b.feil).map(b => `${esc(b.navn)} (${b.antall} typer)`).join(", ")}, hentet <b>${esc(hentetTekst())}</b>. ` +
+      (bt.some(b => b.feil) ? `Kunne ikke leses sist: ${bt.filter(b => b.feil).map(b => esc(b.navn)).join(", ")}. ` : "") + "Prisene oppdateres hver måned."
+    : `Bambu-prisene ble hentet <b>${esc(hentetTekst())}</b> og oppdateres hver måned.`;
 }
 $("nyPrinter").onclick = () => { printere.push(nyForslagsprinter("Ny printer")); lagreAlt(); tegnInnstillinger(); tegn(); };
 $("nyttFilament").onclick = () => { mineFil.push({ id: nyId(), navn: "Ny spole", type: "PLA", pris: 200 }); lagreAlt(); tegnInnstillinger(); tegn(); };
