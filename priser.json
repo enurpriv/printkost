@@ -2,7 +2,7 @@
   "hentet": "2026-12-27",
   "merknad": "Bambu Lab-filament, pris for 1 kg med spole (kr): medianen av norske nettbutikker som har typen (Elefun, Polyalkemi, 3DJake). Samme pris for alle farger innen en type.",
   "priser": {
-    "PLA Basic": 241,
+    "PLA Basic": 220,
     "PLA Basic Gradient": 395,
     "PLA Aero": 599,
     "PETG Basic": 213,
@@ -41,7 +41,7 @@
     "TPU for AMS": 484
   },
   "typepris": {
-    "PLA": 241,
+    "PLA": 220,
     "PLA-CF": 428,
     "PETG": 213,
     "PETG-CF": 413,
@@ -60,7 +60,7 @@
     "PPA": 995,
     "PET-CF": 1299
   },
-  "hentetKl": "13:18",
+  "hentetKl": "13:21",
   "antallButikker": {
     "ABS": 3,
     "ABS-GF": 2,
@@ -77,7 +77,7 @@
     "PETG Translucent": 2,
     "PETG-CF": 2,
     "PLA Aero": 1,
-    "PLA Basic": 3,
+    "PLA Basic": 2,
     "PLA Basic Gradient": 1,
     "PLA Galaxy": 2,
     "PLA Glow": 1,
