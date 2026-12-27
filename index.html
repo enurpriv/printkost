@@ -590,12 +590,12 @@
       <li>Meldingene lagres hos en amerikansk nettjeneste. Ikke skriv passord eller andre personlige opplysninger.</li>
     </ul>
   </div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.8</p>
+  <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-program · versjon 2.9</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.8";   // økes ved hver endring som legges ut
+const VERSJON = "2.9";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
@@ -1520,5 +1520,6 @@ lagreAlt();
 fetch("priser.json", { cache: "no-store" }).then(r => r.json()).then(p => { PRISER = p; tegnInnstillinger(); tegnHistorikk(); visVersjon(); visBanner(); if (forsteGang) startVeiviser(); })
   .catch(() => { $("melding").textContent = "⚠️ Fant ikke prislista (priser.json)."; });
 </script>
+<!-- telling-kode -->
 </body>
 </html>
