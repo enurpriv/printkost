@@ -56,7 +56,7 @@ def kroner(tekst):
 
 
 TYPER = []   # fylles i main(): kjente typenavn, lengste først
-FEILSOK = collections.defaultdict(list)   # midlertidig: hva som ble sett, for å finjustere leserne
+FEILSOK = collections.defaultdict(list)   # hva leserne så, skrives ut i loggen ved feil
 
 
 def notat(bid, tekst):
@@ -228,6 +228,8 @@ def main():
         except Exception as e:
             priser, feil = {}, f"{type(e).__name__}: {e}"[:200]
         print(f"{b['navn']}: {len(priser)} typer {priser}" + (f"  FEIL: {feil}" if feil else ""))
+        if feil:
+            print("  " + "\n  ".join(FEILSOK.get(bid, [])))
         butikkinfo[bid] = {"navn": b["navn"], "antall": len(priser), **({"feil": feil} if feil else {}), "priser": priser}
         if not feil:
             resultat[bid] = priser
@@ -240,6 +242,8 @@ def main():
             alle[t].append(p)
     antall = {}
     for t, liste in sorted(alle.items()):
+        # En pris som er mer enn 1,8 ganger den laveste, er trolig en pakke eller feil vare: den tas ikke med
+        liste = [p for p in liste if p <= 1.8 * min(liste)]
         ny = round(statistics.median(liste))
         if data["priser"].get(t) != ny:
             print(f"  {t}: {data['priser'].get(t)} -> {ny} ({len(liste)} butikker: {liste})")
@@ -252,7 +256,6 @@ def main():
                 data["typepris"][t] = data["priser"][kandidat]
                 break
     data["antallButikker"] = antall
-    data["feilsok"] = FEILSOK
     data["butikker"] = butikkinfo
     data["merknad"] = ("Bambu Lab-filament, pris for 1 kg med spole (kr): medianen av norske nettbutikker som har typen "
                        "(" + ", ".join(b["navn"] for b in BUTIKKER.values()) + "). Samme pris for alle farger innen en type.")
