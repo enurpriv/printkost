@@ -8,7 +8,7 @@ G-kode (`.gcode`) fra Creality Print, PrusaSlicer, SuperSlicer, Cura og andre: d
 vises med felt å fylle inn. Binær G-kode (`.bgcode`) kan ikke leses ennå. Du drar den slicede fila inn på siden, og får:
 - Bilde av platen, navn, printtid og filamentvekt
 - **Mine printere:** egen liste med navn du skriver selv; velges per beregning, og automatisk ut fra fila når navnet passer
-- **Én linje per filament** (farge, type, gram, kr). Velg fra **Mine filamenter** (egne spolepriser) eller Bambu-prisene fra Elefun, eller skriv pris
+- **Én linje per filament** (farge, type, gram, kr). Velg fra **Mine filamenter** (egne spolepriser) eller Bambu-prisene (median fra norske butikker), eller skriv pris
 - Tre grupper: **Printeren** (strøm og slitasje), **Ekstra deler** (avkrysning, standard 25 kr), **Risiko** (prosent per printer)
 - **Hvis den skal selges:** fortjeneste (50 %), frakt og emballasje og moms (25 %), alle av som standard
 - **Flere plater:** én fil med alle platene («Export all sliced file») gir total for prosjektet og en linje per plate (bilde, tid, gram, kr)
@@ -33,8 +33,9 @@ Laget for PC og for Norge (kroner, norske priser), bare for filamentprintere. Fi
 | Fortjeneste / frakt ved salg / moms | 50 % / 99 kr / 25 % |
 
 ## Filamentpriser
-`priser.json` har prisen for 1 kg med spole for hver Bambu Lab-type hos Elefun.
-GitHub sjekker den 1. hver måned og henter nye priser hvis de er eldre enn 100 dager
+`priser.json` har prisen for 1 kg med spole for hver Bambu Lab-type: medianen av Elefun, Polyalkemi og 3DJake
+(de butikkene som har typen). GitHub henter nye priser den 1. hver måned. En butikk som ikke kan leses, hoppes over, og
+`butikker` i fila viser hva hver butikk ga
 (`hent_priser.py`, `.github/workflows/hent-priser.yml`). Filament fra andre merker får
 prisen til tilsvarende Bambu-type, og prisen kan alltid endres på linja.
 
@@ -43,7 +44,7 @@ prisen til tilsvarende Bambu-type, og prisen kan alltid endres på linja.
 | --- | --- |
 | `index.html` | Nettsiden |
 | `priser.json` | Filamentpriser (oppdateres automatisk) |
-| `hent_priser.py` | Henter priser fra Elefun |
+| `hent_priser.py` | Henter priser fra Elefun, Polyalkemi og 3DJake |
 | `.github/workflows/hent-priser.yml` | Sier når prisene skal hentes |
 | `.github/workflows/del-cloudflare.yml` | Lager delekopi (bare index.html og priser.json) og laster den opp til Cloudflare |
 
@@ -53,7 +54,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
-**Versjon 2.6** (27. desember 2026): «Kjøpt år» per printer (valgfritt, tomt = fra dagen den ble lagt inn), «igjen: X år» ved levetiden, og automatisk «✓ nedbetalt» når levetiden er over (da regnes bare vedlikehold). Ryddigere Salg-fane.
+**Versjon 2.7** (27. desember 2026): Bambu-priser fra flere norske butikker (median), hentet hver måned, med oversikt over butikkene under ⚙️ → Mine filamenter.
+Versjon 2.6: «Kjøpt år» per printer (valgfritt, tomt = fra dagen den ble lagt inn), «igjen: X år» ved levetiden, og automatisk «✓ nedbetalt» når levetiden er over (da regnes bare vedlikehold). Ryddigere Salg-fane.
 Versjon 2.5: andre slicere (OrcaSlicer, Creality Print, PrusaSlicer/SuperSlicer, Cura m.fl.) med visning av hva som ble funnet og mangler, hjelpefane «Slicere», og salgsvalgene huskes («Ta med» i ⚙️ → Salg, av for nye brukere).
 Versjon 2.4: det du skriver i oppsettet første gang blir ikke lenger borte hvis du trykker Esc.
 Versjon 2.3: «enkel for alle» – oppsett første gang, ⚙️-innstillinger i eget vindu, Ny beregning, 🟡-merking av forslag, slitasje kan tas bort, «Slik får du fila», eksport/import av innstillinger, PC/Norge-merking.

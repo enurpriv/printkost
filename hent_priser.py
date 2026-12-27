@@ -1,24 +1,35 @@
 """Henter filamentpriser for Printkost.
 
-Kjøres av GitHub én gang i måneden, og når skriptet endres (se .github/workflows/hent-priser.yml).
-Hvis prisene i priser.json er eldre enn 100 dager, leses Bambu Lab-siden hos
-Elefun, og prisen for 1 kg med spole lagres for hver filamenttype.
-Typer som ikke blir funnet beholder den gamle prisen."""
-import collections, datetime, html, json, pathlib, re, sys, urllib.request
+Kjøres av GitHub den 1. i hver måned, og når skriptet endres (se .github/workflows/hent-priser.yml).
+Bambu Lab-prisene hentes fra flere norske nettbutikker (Elefun, Polyalkemi og 3DJake).
+For hver filamenttype brukes medianen av butikkene som har typen, for 1 kg med spole.
+En butikk som ikke kan leses, hoppes over. Typer som ikke blir funnet beholder den gamle prisen."""
+import collections, datetime, html, json, pathlib, re, statistics, sys, time, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 MAPPE = pathlib.Path(__file__).parent
 PRISFIL = MAPPE / "priser.json"
-KILDE = "https://www.elefun.no/aspx/produsent.aspx?ProdusentID=672"
-DAGER = 100
+DAGER = 25          # henter på nytt hvis prisene er eldre enn dette (kjøres månedlig)
 NETTLESER = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
              "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+
+BUTIKKER = {
+    "elefun": {"navn": "Elefun", "url": "https://www.elefun.no/aspx/produsent.aspx?ProdusentID=672"},
+    "polyalkemi": {"navn": "Polyalkemi", "url": "https://polyalkemi.no/filament"},
+    "3djake": {"navn": "3DJake", "url": "https://www.3djake.no/bambu-lab/bambu-lab-filaments"},
+}
+# Typer som skal finnes selv om ingen butikk har dem nå (gamle priser beholdes)
+FASTE_TYPER = ["PLA Basic", "PLA Basic Gradient", "PLA Matte", "PLA Silk", "PLA Silk Multi", "PLA Tough+", "PLA Translucent",
+               "PLA Aero", "PLA Galaxy", "PLA Glow", "PLA Marble", "PLA Metal", "PLA Pure", "PLA Sparkle", "PLA Wood", "PLA-CF",
+               "PETG Basic", "PETG HF", "PETG Matte", "PETG Translucent", "PETG-CF", "ABS", "ABS-GF", "ASA", "ASA Aero",
+               "PC", "PC FR", "PA6-CF", "PA6-GF", "PAHT-CF", "PET-CF", "PPA-CF", "PPS-CF", "TPU 95A HF", "TPU for AMS",
+               "TPU for AMS 68D", "PVA", "Support for PLA", "Support for PLA/PETG", "Support for ABS", "Support for PA/PET"]
 
 
 def hent_side(url):
     req = urllib.request.Request(url, headers={
-        "User-Agent": NETTLESER, "Accept": "text/html",
-        "Accept-Language": "nb-NO,nb;q=0.9"})
+        "User-Agent": NETTLESER, "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "nb-NO,nb;q=0.9,en;q=0.5"})
     with urllib.request.urlopen(req, timeout=60) as svar:
         return svar.read().decode("utf-8", errors="replace")
 
@@ -27,52 +38,185 @@ def som_tekstlinjer(side):
     """Gjør nettsiden om til en liste med tekstbiter, i samme rekkefølge som på siden."""
     side = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", side)
     biter = re.split(r"<[^>]+>", side)
-    return [html.unescape(b).strip() for b in biter if b.strip()]
+    return [re.sub(r"\s+", " ", html.unescape(b)).strip() for b in biter if b.strip()]
 
 
-NAVN = re.compile(r"^Bambu Lab (.+?)\s+(REFILL\s+|Refill\s+)?1\s?kg\b", re.I)
-PRIS = re.compile(r"^(?:kr\s*)?([\d\s.]+),-$")
+def kroner(tekst):
+    """«kr 198,-», «219,00 kr», «1 095,-» eller «229.00» blir til hele kroner."""
+    t = tekst.replace("\xa0", " ")
+    m = re.search(r"(\d[\d .]*?)(?:,(\d{2})|,-|\.(\d{2}))?(?:\s*kr|\s*NOK|$)", t.strip()) if "kr" in t.lower() or re.fullmatch(r"[\d .,\-]+", t.strip()) else None
+    if not m:
+        return None
+    hel = re.sub(r"\D", "", m.group(1))
+    if not hel:
+        return None
+    verdi = int(hel) + (int(m.group(2) or m.group(3) or 0) / 100)
+    return round(verdi) if 20 <= verdi <= 5000 else None
 
 
-def les_priser(side):
-    """Finner «Bambu Lab <type> 1kg – farge» fulgt av «kr 198,-». Gir {type: pris}."""
+TYPER = []   # fylles i main(): kjente typenavn, lengste først
+
+
+def type_fra_navn(navn):
+    """«Bambu Lab PLA Basic Black, Spool (1.000 g)» -> «PLA Basic». Refill (uten spole) og andre vekter gir None."""
+    n = re.sub(r"\s+", " ", navn).strip()
+    if not re.match(r"(?i)^bambu(\s+lab)?\b", n) or re.search(r"(?i)refill|uten spole|sample|prøve|bundle|pakke", n):
+        return None
+    if re.search(r"(?i)\b(0[.,]5|0[.,]75|2|3|4|5)\s?kg\b|\b(250|500|750|2000|4000)\s?g\b|\(\s*(2|4)\.000 g\)", n):
+        return None
+    rest = re.sub(r"(?i)^bambu(\s+lab)?\s+", "", n)
+    for t in TYPER:
+        if rest.lower().startswith(t.lower()) and (len(rest) == len(t) or not rest[len(t)].isalnum()):
+            return t
+    return None
+
+
+def vanligst(funn):
+    """Samme produkt står ofte flere ganger; bruk vanligste pris per type."""
+    return {t: collections.Counter(p).most_common(1)[0][0] for t, p in funn.items() if p}
+
+
+# ---------- Én leser per butikk ----------
+
+def les_elefun(url):
+    navn_re = re.compile(r"^Bambu Lab (.+?)\s+(REFILL\s+|Refill\s+)?1\s?kg\b", re.I)
+    pris_re = re.compile(r"^(?:kr\s*)?([\d\s.]+),-$")
     funn = collections.defaultdict(list)
-    linjer = som_tekstlinjer(side)
+    linjer = som_tekstlinjer(hent_side(url))
     for i, linje in enumerate(linjer):
-        m = NAVN.match(linje)
-        if not m or m.group(2):          # hopper over refill (uten spole)
+        m = navn_re.match(linje)
+        if not m or m.group(2):
             continue
-        type_ = re.sub(r"\s+", " ", m.group(1)).split(" - ")[0].strip(" -")
-        if len(type_) > 25 or " er " in type_:     # en beskrivelse, ikke et produktnavn
+        t = type_fra_navn("Bambu Lab " + m.group(1).split(" - ")[0])
+        if not t:
             continue
         for neste in linjer[i + 1:i + 15]:
-            if NAVN.match(neste):
+            if navn_re.match(neste):
                 break
-            p = PRIS.match(neste.replace("\xa0", " "))
+            p = pris_re.match(neste.replace("\xa0", " "))
             if p:
-                funn[type_].append(int(re.sub(r"\D", "", p.group(1))))
+                funn[t].append(int(re.sub(r"\D", "", p.group(1))))
                 break
-    # samme produkt står ofte flere ganger; bruk vanligste pris per type
-    return {t: collections.Counter(p).most_common(1)[0][0] for t, p in funn.items()}
+    return vanligst(funn)
+
+
+def les_polyalkemi(url):
+    """Kategorisidene viser ikke pris, så vi samler Bambu Lab-produktene og leser hver produktside."""
+    lenker = set()
+    for kat in ["pla", "petg", "abs", "asa", "tpu", "pc", "nylon", "pa", "fiberforsterket", "stottemateriale", ""]:
+        for side_nr in (1, 2, 3):
+            adr = url + ("/" + kat if kat else "") + (f"?page={side_nr}" if side_nr > 1 else "")
+            try:
+                side = hent_side(adr)
+            except Exception:
+                break
+            nye = set(re.findall(r'href="(?:https://polyalkemi\.no)?(/bambu-lab/[^"/?#]+/[^"/?#]+)"', side)) - lenker
+            if not nye:
+                break
+            lenker |= nye
+    funn = collections.defaultdict(list)
+    for lenke in sorted(lenker)[:150]:
+        if re.search(r"(?i)refill|splfree", lenke):
+            continue
+        try:
+            side = hent_side("https://polyalkemi.no" + lenke)
+        except Exception:
+            continue
+        tittel = re.search(r"<title>([^<]+)</title>", side)
+        pris = re.search(r'data-priceincvat="([^"]+)"', side)
+        if not tittel or not pris:
+            continue
+        t = type_fra_navn(html.unescape(tittel.group(1)).split(" - Polyalkemi")[0])
+        p = kroner(pris.group(1) + " kr")
+        if t and p:
+            funn[t].append(p)
+        time.sleep(0.3)
+    return vanligst(funn)
+
+
+def les_3djake(url):
+    """Listesidene viser «Bambu Lab PLA Basic Black, Spool (1.000 g)» fulgt av prisen."""
+    sider = {url}
+    try:
+        forste = hent_side(url)
+    except Exception:
+        forste = ""
+    for l in re.findall(r'href="(?:https://www\.3djake\.no)?(/bambu-lab/[a-z0-9\-]+)"', forste):
+        if re.search(r"pla|petg|abs|asa|tpu|pc|pa-|pet|fiber|support|pps|filament", l) and not re.search(r"spare|hardware|accessor|printer|scanner|laser", l):
+            sider.add("https://www.3djake.no" + l)
+    funn = collections.defaultdict(list)
+    for adr in sorted(sider)[:40]:
+        try:
+            side = forste if adr == url and forste else hent_side(adr)
+        except Exception:
+            continue
+        linjer = som_tekstlinjer(side)
+        for i, linje in enumerate(linjer):
+            if not linje.lower().startswith("bambu lab") or "1.000 g" not in linje and "1000 g" not in linje:
+                continue
+            t = type_fra_navn(linje)
+            if not t:
+                continue
+            for neste in linjer[i + 1:i + 8]:
+                if neste.lower().startswith("bambu lab"):
+                    break
+                p = kroner(neste)
+                if p:
+                    funn[t].append(p)
+                    break
+        time.sleep(0.3)
+    return vanligst(funn)
+
+
+LESERE = {"elefun": les_elefun, "polyalkemi": les_polyalkemi, "3djake": les_3djake}
 
 
 def main():
     data = json.loads(PRISFIL.read_text(encoding="utf-8"))
     tving = "--tving" in sys.argv
-    alder = (datetime.datetime.now(ZoneInfo("Europe/Oslo")).date() - datetime.date.fromisoformat(data["hentet"])).days
+    naa = datetime.datetime.now(ZoneInfo("Europe/Oslo"))
+    alder = (naa.date() - datetime.date.fromisoformat(data["hentet"])).days
     if alder < DAGER and not tving:
         print(f"Prisene er {alder} dager gamle. Neste henting om {DAGER - alder} dager.")
         return
-    nye = les_priser(hent_side(KILDE))
-    print(f"Fant {len(nye)} typer: {nye}")
-    if len(nye) < 3:
-        sys.exit("Fant for få priser – siden har kanskje endret seg. Beholder gamle priser.")
-    for type_, pris in sorted(nye.items()):
-        gammel = data["priser"].get(type_)
-        if gammel != pris:
-            print(f"  {type_}: {gammel} -> {pris}")
-        data["priser"][type_] = pris
-    naa = datetime.datetime.now(ZoneInfo("Europe/Oslo"))
+    TYPER.extend(sorted(set(data["priser"]) | set(FASTE_TYPER), key=len, reverse=True))
+
+    resultat, butikkinfo = {}, {}
+    for bid, b in BUTIKKER.items():
+        try:
+            priser = LESERE[bid](b["url"])
+            feil = None if len(priser) >= 3 else "fant for få priser"
+        except Exception as e:
+            priser, feil = {}, f"{type(e).__name__}: {e}"[:200]
+        print(f"{b['navn']}: {len(priser)} typer {priser}" + (f"  FEIL: {feil}" if feil else ""))
+        butikkinfo[bid] = {"navn": b["navn"], "antall": len(priser), **({"feil": feil} if feil else {}), "priser": priser}
+        if not feil:
+            resultat[bid] = priser
+    if not resultat:
+        sys.exit("Ingen butikker kunne leses – siden har kanskje endret seg. Beholder gamle priser.")
+
+    alle = collections.defaultdict(list)
+    for priser in resultat.values():
+        for t, p in priser.items():
+            alle[t].append(p)
+    antall = {}
+    for t, liste in sorted(alle.items()):
+        ny = round(statistics.median(liste))
+        if data["priser"].get(t) != ny:
+            print(f"  {t}: {data['priser'].get(t)} -> {ny} ({len(liste)} butikker: {liste})")
+        data["priser"][t] = ny
+        antall[t] = len(liste)
+    # Prisen for en hel type (fra andre slicere og merker) følger Bambus grunnvariant
+    for t in list(data["typepris"]):
+        for kandidat in (t + " Basic", t):
+            if kandidat in alle:
+                data["typepris"][t] = data["priser"][kandidat]
+                break
+    data["antallButikker"] = antall
+    data["butikker"] = butikkinfo
+    data["merknad"] = ("Bambu Lab-filament, pris for 1 kg med spole (kr): medianen av norske nettbutikker som har typen "
+                       "(" + ", ".join(b["navn"] for b in BUTIKKER.values()) + "). Samme pris for alle farger innen en type.")
+    data.pop("kilde", None)
     data["hentet"] = naa.date().isoformat()
     data["hentetKl"] = naa.strftime("%H:%M")  # norsk tid, vises i programmet
     PRISFIL.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
