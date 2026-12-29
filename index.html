@@ -195,6 +195,12 @@
     .fakta b, .forklaring b { color: #000 !important; }
     .salgspris { color: #000; }
   }
+.tomrad{display:flex;flex-wrap:wrap;gap:0 8px;flex:none;margin:8px 18px 12px}
+.tomrad #tbKnapp{flex:1;width:auto;margin:0}
+.tomrad #tommel{flex:none;width:62px;min-height:48px;margin:0;padding:0;border:0;border-radius:14px;background:#ece8df;color:#222;font-size:23px;line-height:1;cursor:pointer}
+.tomrad #tommel[aria-pressed=true]{background:#bfe8cd;box-shadow:inset 0 0 0 3px #1f7a4c}
+.tomrad #tommelSvar{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;text-align:center}
+.tomrad #tommelSvar:empty{display:none}
 </style>
 </head>
 <body>
@@ -594,16 +600,18 @@
     <h4>Hvis du sender en tilbakemelding</h4>
     <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>
     <p><b>E-post er frivillig.</b> Tilbakemeldinger fungerer like fint uten. Skriv den bare hvis du vil åpne for et svar, men det er ikke sikkert du får det. Adressen knyttes kun til den ene tilbakemeldingen, og blir ikke samlet eller brukt på noen annen måte.</p>
+    <h4>Hvis du gir tommel opp</h4>
+    <p>Da får vi vite at programmet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
     <h4>Slik er det i dag</h4>
     <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>
   </div>
-  <button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.10</p>
+  <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Printkost" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.11</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.10";   // økes ved hver endring som legges ut
+const VERSJON = "2.11";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
@@ -1483,6 +1491,34 @@ function fane(f) {
 $("hjelpKnapp").onclick = () => $("hjelp").showModal();
 
 // ---------- Tilbakemelding ----------
+// ---------- Tommel opp ----------
+// Bare programnavnet sendes. Nettleseren husker at tommelen er gitt, og et nytt trykk tar den tilbake.
+const TOMMEL_ADRESSE = "https://tilbakemelding.enurr.workers.dev/tommel", TOMMEL_NOKKEL = "printkost-tommel";
+let tommelGitt = false, tommelSender = false;
+try { tommelGitt = localStorage.getItem(TOMMEL_NOKKEL) === "1"; } catch (e) {}
+function visTommel(tekst) {
+  const knapp = document.getElementById("tommel"), felt = document.getElementById("tommelSvar");
+  if (knapp) knapp.setAttribute("aria-pressed", tommelGitt);
+  if (felt) felt.textContent = tekst;
+}
+async function giTommel() {
+  if (tommelSender) return;
+  tommelSender = true;
+  try {
+    const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ program: "printkost", angre: tommelGitt }) });
+    const d = await svar.json().catch(() => ({}));
+    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    tommelGitt = !tommelGitt;
+    try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
+    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+  } catch (e) {
+    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+  } finally { tommelSender = false; }
+}
+document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
+visTommel("");
+
 const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
 function aapneTilbake() {
   $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
