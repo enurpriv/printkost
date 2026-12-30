@@ -55,6 +55,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
+Versjon 2.13 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
+
 Versjon 2.12 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
 
 Versjon 2.11 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
