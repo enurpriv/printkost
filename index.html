@@ -178,6 +178,7 @@
   .fp p, .fp li { margin: 0 0 8px; }
   .fp ol, .fp ul { padding-left: 22px; margin: 0 0 8px; }
   .fp code { background: #14161b; border-radius: 6px; padding: 1px 6px; }
+  a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
   .sig { margin: 0; padding: 10px 18px 16px; border-top: 1px solid var(--kant); text-align: right;
          font-weight: 600; color: var(--svak); letter-spacing: .02em; }
 
@@ -443,6 +444,7 @@
     <button role="tab" data-f="salg">Selge</button>
     <button role="tab" data-f="tips">Tips og feil</button>
     <button role="tab" data-f="personvern">Personvern</button>
+    <button role="tab" data-f="bak">Hvem står bak?</button>
   </div>
 
   <div class="fp" data-p="start">
@@ -604,16 +606,21 @@
     <p>Da får vi vite at programmet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
     <h4>Slik er det i dag</h4>
     <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>
+  </div>
+  <div class="fp" data-p="bak" hidden>
     <h4>Hvem har laget dette?</h4>
     <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>
+    <h4>Liker du dette programmet?</h4>
+    <p>Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.</p>
+    <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
   </div>
   <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Printkost" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.12</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.13</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.12";   // økes ved hver endring som legges ut
+const VERSJON = "2.13";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
