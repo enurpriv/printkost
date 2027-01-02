@@ -170,12 +170,18 @@
   .dh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 0; }
   .dh h2 { margin: 0; font-size: 26px; }
   .lukk { width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 20px; flex: none; }
-  .faner { display: flex; gap: 6px; padding: 12px 18px 0; overflow-x: auto; }
-  .faner button { flex: none; border-radius: 20px; padding: 6px 14px; font-weight: 700; font-size: 15px; }
+  #hjelp { max-width: min(94vw, 740px); }
+  .faner { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 6px; }
+  .faner button { flex: none; min-height: 40px; border-radius: 20px; padding: 6px 14px; font-weight: 700; font-size: 15px; }
   .faner button[aria-selected=true] { background: var(--gul); border-color: var(--gul); color: #2a2118; }
   .fp { padding: 6px 18px 18px; max-height: min(64vh, 600px); overflow-y: auto; }
   .fp h4, .fp h3 { margin: 16px 0 4px; font-size: 17px; }
   .fp p, .fp li { margin: 0 0 8px; }
+  #hjelp .fp p, #hjelp .fp li { max-width: 68ch; }
+  @media(max-width:380px){#hjelp .fp td{overflow-wrap:anywhere}}
+  @media(max-width:480px){.faner{gap:5px;padding-left:14px;padding-right:14px}.faner button{padding-left:10px;padding-right:10px}}
+  /* Lav skjerm, som en mobil på siden: hele vinduet ruller, så det blir plass til teksten */
+  @media(max-height:500px){#hjelp[open]{overflow-y:auto}#hjelp[open]>.fp{flex:none;max-height:none}}
   .fp ol, .fp ul { padding-left: 22px; margin: 0 0 8px; }
   .fp code { background: #14161b; border-radius: 6px; padding: 1px 6px; }
   a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
@@ -615,12 +621,12 @@
     <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
   </div>
   <div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Printkost" title="Liker du programmet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-  <p class="sig" id="sig">Et Enur-program · versjon 2.13</p>
+  <p class="sig" id="sig">Et Enur-program · versjon 2.14</p>
 </dialog>
 
 <script>
 "use strict";
-const VERSJON = "2.13";   // økes ved hver endring som legges ut
+const VERSJON = "2.14";   // økes ved hver endring som legges ut
 
 // ---------- Innstillinger med standardverdier ----------
 const STANDARD = { kwhPris: 1, frakt: 100, ruller: 5, ekstraBelop: 25, fortjeneste: 50, fraktSalg: 99, moms: 25, medSlitasje: true,
@@ -1494,8 +1500,6 @@ function visVersjon() {
 function fane(f) {
   document.querySelectorAll("#hjelp .faner button").forEach(b => b.setAttribute("aria-selected", b.dataset.f === f));
   document.querySelectorAll("#hjelp .fp").forEach(p => p.hidden = p.dataset.p !== f);
-  const rad = document.querySelector("#hjelp .faner"), valgt = rad.querySelector("[aria-selected=true]");   // hold den valgte fanen synlig
-  rad.scrollLeft = valgt.offsetLeft - rad.offsetLeft - (rad.clientWidth - valgt.offsetWidth) / 2;
 }
 $("hjelpKnapp").onclick = () => $("hjelp").showModal();
 
