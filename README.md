@@ -55,6 +55,8 @@ Kopien sjekkes for spor av GitHub og navn før opplasting. Krever hemmelighetene
 `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` i repoet.
 
 ## Status
+Versjon 2.14 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
+
 Versjon 2.13 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
 
 Versjon 2.12 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
